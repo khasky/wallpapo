@@ -2086,16 +2086,6 @@
               "default": 1
             },
             {
-              "key": "text",
-              "label": "Text",
-              "hint": "Show the drifting AESTHETIC text",
-              "options": [
-                "Hide",
-                "Show"
-              ],
-              "default": 1
-            },
-            {
               "key": "flow",
               "label": "Animation speed",
               "hint": "How fast everything moves",
@@ -2111,7 +2101,7 @@
       "page": "vaporwave.html",
       "status": "ready",
       "adaptive": true,
-      "thumb": "url(thumbs/vaporwave.webp?v=dd1aff837f) center / cover no-repeat, linear-gradient(170deg,#2b1055,#d53a9d,#6ef3ff)"
+      "thumb": "url(thumbs/vaporwave.webp?v=0e42b69f06) center / cover no-repeat, linear-gradient(170deg,#2b1055,#d53a9d,#6ef3ff)"
     },
     {
       "id": "brainrot",

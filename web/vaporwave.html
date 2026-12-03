@@ -6,7 +6,7 @@
 // A pink-and-teal vaporwave dream: a striped sunset, a neon grid racing to the horizon, palms and marble busts.
 // Icons stand on marble plinths, and full-width text drifts across.
 const THEME = {
-  defaults: { sigma: 26, grid: 1, text: 1 },
+  defaults: { sigma: 26, grid: 1 },
   build(c, K) {
     const { W, H, P } = K;
     const hz = H * 0.48;
@@ -55,11 +55,6 @@ const THEME = {
       c.restore();
       // icons stay on solid plinths above the grid
       K.blobs(c, P.sigma, 0, 1); c.fillStyle = '#e9e4f2'; c.fill();
-    }
-    if (P.text) {
-      c.font = `700 ${Math.round(H * 0.07)}px "Segoe UI", system-ui, sans-serif`; c.fillStyle = 'rgba(255,255,255,0.14)';
-      const s = 'Ａ Ｅ Ｓ Ｔ Ｈ Ｅ Ｔ Ｉ Ｃ    ウェーブ    ', w = c.measureText(s).width, x = -((t * 25) % w);
-      for (let k = 0; k < 3; k++) c.fillText(s, x + k * w, H * 0.3);
     }
   },
 };
