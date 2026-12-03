@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Blueprint</title>
+<script src="scene-clock.js"></script>
+<script>
+// An engineer's blueprint: a cyan grid, each icon framed by a dashed outline with dimension lines, and slowly
+// turning gears and technical sketches filling the free space.
+const THEME = {
+  defaults: { sigma: 18, gears: 6, dims: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#0f4c8a'; c.fillRect(0, 0, W, H);
+    const gx = -(((K.ox % 20) + 20) % 20), gy = -(((K.oy % 20) + 20) % 20);
+    for (let x = gx; x < W; x += 20) { c.fillStyle = (Math.round((x - gx + K.ox) / 20) % 5) ? 'rgba(170,210,255,0.12)' : 'rgba(170,210,255,0.28)'; c.fillRect(x, 0, 1, H); }
+    for (let y = gy; y < H; y += 20) { c.fillStyle = (Math.round((y - gy + K.oy) / 20) % 5) ? 'rgba(170,210,255,0.12)' : 'rgba(170,210,255,0.28)'; c.fillRect(0, y, W, 1); }
+    c.strokeStyle = 'rgba(230,245,255,0.8)'; c.fillStyle = 'rgba(230,245,255,0.8)'; c.lineWidth = 1; c.font = '10px Consolas, monospace';
+    c.setLineDash([5, 4]);
+    for (const ic of K.icons) c.strokeRect(ic.x - P.sigma + 0.5, ic.y - P.sigma + 0.5, ic.w + P.sigma * 2, ic.h + P.sigma * 2);
+    c.setLineDash([]);
+    if (P.dims) for (const ic of K.icons.slice(0, 40)) {
+      const x0 = ic.x - P.sigma, x1 = ic.x + ic.w + P.sigma, y = ic.y + ic.h + P.sigma + 9;
+      if (K.dist((x0 + x1) / 2, y + 4) < P.sigma - 2) continue;
+      c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.moveTo(x0, y - 4); c.lineTo(x0, y + 4); c.moveTo(x1, y - 4); c.lineTo(x1, y + 4); c.stroke();
+      const label = `${Math.round(x1 - x0)}`; c.fillText(label, (x0 + x1) / 2 - c.measureText(label).width / 2, y + 12);
+    }
+    // sketches: circles with centre marks, a title block in the corner
+    for (const p of K.scatter(8, P.sigma + 60, 4, 40, 150)) {
+      const s = 20 + p.r * 30; c.beginPath(); c.arc(p.x, p.y, s, 0, 7); c.stroke();
+      c.setLineDash([8, 3, 2, 3]); c.beginPath(); c.moveTo(p.x - s - 8, p.y); c.lineTo(p.x + s + 8, p.y); c.moveTo(p.x, p.y - s - 8); c.lineTo(p.x, p.y + s + 8); c.stroke(); c.setLineDash([]);
+      c.fillText('Ø' + Math.round(s * 2), p.x + s * 0.7, p.y - s * 0.7);
+    }
+    const bw = 220, bh = 60, bx = W - bw - 16, by = H - bh - 60;
+    if (K.dist(bx + bw / 2, by + bh / 2) > 80) {
+      c.strokeRect(bx, by, bw, bh); c.beginPath(); c.moveTo(bx, by + 24); c.lineTo(bx + bw, by + 24); c.moveTo(bx + 140, by + 24); c.lineTo(bx + 140, by + bh); c.stroke();
+      c.font = 'bold 13px Consolas, monospace'; c.fillText('DESKTOP ASSEMBLY', bx + 8, by + 17);
+      c.font = '10px Consolas, monospace'; c.fillText('SCALE 1:1', bx + 8, by + 44); c.fillText('SHEET 1/1', bx + 148, by + 44);
+    }
+    return { gears: K.scatter(P.gears, P.sigma + 50, 6, 50, 120).map(g => ({ ...g, s: 22 + g.r * 26, n: 8 + Math.floor(g.r * 8) })) };
+  },
+  frame(c, K, t) {
+    const { state } = K;
+    c.strokeStyle = 'rgba(230,245,255,0.85)'; c.lineWidth = 1.3;
+    for (const g of state.gears) {
+      const a0 = t * (g.i % 2 ? 0.3 : -0.3) * 20 / g.s;
+      c.beginPath();
+      for (let k = 0; k <= g.n * 4; k++) { const a = a0 + k / (g.n * 4) * 6.283, rr = g.s * ((k % 4 < 2) ? 1 : 0.82); c.lineTo(g.x + Math.cos(a) * rr, g.y + Math.sin(a) * rr); }
+      c.closePath(); c.stroke();
+      c.beginPath(); c.arc(g.x, g.y, g.s * 0.25, 0, 7); c.stroke();
+      for (let k = 0; k < 4; k++) { const a = a0 + k * 1.571; c.beginPath(); c.moveTo(g.x + Math.cos(a) * g.s * 0.25, g.y + Math.sin(a) * g.s * 0.25); c.lineTo(g.x + Math.cos(a) * g.s * 0.7, g.y + Math.sin(a) * g.s * 0.7); c.stroke(); }
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

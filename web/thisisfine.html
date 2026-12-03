@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>This Is Fine</title>
+<script src="scene-clock.js"></script>
+<script>
+// A cosy cartoon room that is very much on fire. The flames roll across everything but politely stop at your icons,
+// each of which gets a calm little rug and a steaming mug. Panic level sets how wild the fire is.
+const THEME = {
+  defaults: { sigma: 34, panic: 50, mugs: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    // wallpaper and floorboards
+    c.fillStyle = '#e8c88f'; c.fillRect(0, 0, W, H * 0.55);
+    c.fillStyle = 'rgba(180,120,60,0.25)'; for (let x = 0; x < W; x += 28) c.fillRect(x, 0, 10, H * 0.55);
+    c.fillStyle = '#9a5b33'; c.fillRect(0, H * 0.55, W, H * 0.45);
+    c.fillStyle = 'rgba(60,30,15,0.35)'; for (let y = H * 0.55; y < H; y += 22) c.fillRect(0, y, W, 2);
+    // picture frame and a little window
+    c.fillStyle = '#5c3a21'; c.fillRect(W * 0.7, H * 0.12, 120, 80); c.fillStyle = '#8fd0ff'; c.fillRect(W * 0.7 + 8, H * 0.12 + 8, 104, 64);
+    // smoke stains near the ceiling
+    const sg = c.createLinearGradient(0, 0, 0, H * 0.3); sg.addColorStop(0, 'rgba(40,30,30,0.55)'); sg.addColorStop(1, 'rgba(40,30,30,0)'); c.fillStyle = sg; c.fillRect(0, 0, W, H * 0.3);
+    // calm rugs under icons
+    c.save(); c.translate(2, 4); K.blobs(c, P.sigma, 0.2, 2); c.fillStyle = 'rgba(0,0,0,0.3)'; c.fill(); c.restore();
+    K.blobs(c, P.sigma, 0.2, 2); c.fillStyle = '#3d7ea6'; c.fill();
+    K.blobs(c, P.sigma - 5, 0.2, 2); c.fillStyle = '#5aa0c8'; c.fill();
+    K.blobs(c, P.sigma - 9, 0.2, 2); c.fillStyle = '#3d7ea6'; c.fill();
+    // fire tongue anchors on the open floor
+    const tongues = [];
+    const r = K.rng(P.seed * 7 + 3);
+    for (let i = 0; i < 2600 && tongues.length < 220; i++) { const x = r() * W, y = H * 0.15 + r() * H * 0.9, d = K.dist(x, y); if (d > P.sigma + 12) tongues.push({ x, y, s: 10 + r() * 22, ph: r() * 6, d }); }
+    tongues.sort((a, b) => a.y - b.y);
+    const mugs = K.icons.slice(0, 40).map(ic => ({ x: ic.x + ic.w + P.sigma * 0.45, y: ic.y + ic.h + P.sigma * 0.35 }));
+    return { tongues, mugs };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    const panic = P.panic / 100;
+    // heat haze
+    c.fillStyle = `rgba(255,90,20,${0.1 + 0.15 * panic + 0.04 * Math.sin(t * 3)})`; c.fillRect(0, 0, W, H);
+    for (const f of state.tongues) {
+      const s = f.s * (0.6 + 0.8 * panic) * (0.85 + 0.25 * Math.sin(t * (4 + panic * 4) + f.ph)) * Math.min(1, (f.d - P.sigma) / 40);
+      if (s < 2) continue;
+      const lean = Math.sin(t * 2 + f.ph) * s * 0.25;
+      c.fillStyle = '#e8391b'; c.beginPath(); c.moveTo(f.x - s * 0.6, f.y); c.quadraticCurveTo(f.x - s * 0.7, f.y - s, f.x + lean, f.y - s * 2); c.quadraticCurveTo(f.x + s * 0.7, f.y - s, f.x + s * 0.6, f.y); c.fill();
+      c.fillStyle = '#ff9a1f'; c.beginPath(); c.moveTo(f.x - s * 0.38, f.y); c.quadraticCurveTo(f.x - s * 0.4, f.y - s * 0.6, f.x + lean * 0.7, f.y - s * 1.3); c.quadraticCurveTo(f.x + s * 0.4, f.y - s * 0.6, f.x + s * 0.38, f.y); c.fill();
+      c.fillStyle = '#ffe14d'; c.beginPath(); c.ellipse(f.x, f.y - s * 0.25, s * 0.2, s * 0.35, 0, 0, 7); c.fill();
+    }
+    if (!P.mugs) return;
+    for (const [i, m] of state.mugs.entries()) {
+      if (m.x > W - 10 || m.y > H - 10) continue;
+      c.fillStyle = '#fff'; c.fillRect(m.x - 6, m.y - 7, 12, 12); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.x + 7, m.y - 1, 3.5, -1.4, 1.4); c.stroke();
+      c.fillStyle = '#6b3b1e'; c.fillRect(m.x - 5, m.y - 6, 10, 3);
+      c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.3;
+      for (let k = 0; k < 2; k++) { const u = (t * 0.6 + k * 0.5 + i * 0.13) % 1; c.globalAlpha = 1 - u; c.beginPath(); c.moveTo(m.x - 2 + k * 4, m.y - 9 - u * 14); c.quadraticCurveTo(m.x + 2 + k * 4, m.y - 13 - u * 14, m.x - 2 + k * 4, m.y - 17 - u * 14); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

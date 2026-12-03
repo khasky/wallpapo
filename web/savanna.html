@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Savanna</title>
+<script src="scene-clock.js"></script>
+<script>
+// The savanna at golden hour from above: icons rest in the long shade of acacias, golden grass sways around them,
+// and herds of elephants and giraffes cross the open plain.
+const THEME = {
+  defaults: { sigma: 40, herds: 1, sunset: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#d9a74a'); g.addColorStop(1, '#c48a3a');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) {
+      const n = K.fbm((x + K.ox) / 180, (y + K.oy) / 180, 1);
+      c.fillStyle = n > 0.5 ? `rgba(240,205,120,${(n - 0.5) * 0.8})` : `rgba(120,85,30,${(0.5 - n) * 0.5})`; c.fillRect(x, y, 8, 8);
+    }
+    // grass tufts
+    const r = K.rng(P.seed * 23 + 6);
+    c.strokeStyle = 'rgba(140,100,35,0.6)'; c.lineWidth = 1;
+    for (let i = 0; i < W * H / 500; i++) {
+      const x = r() * W, y = r() * H; if (K.dist(x, y) < P.sigma * 0.6) continue;
+      c.beginPath(); for (let k = -2; k <= 2; k++) { c.moveTo(x, y); c.lineTo(x + k * 2, y - 5 - r() * 3); } c.stroke();
+    }
+    // acacias: the long shadow falls over the icon, the flat canopy sits beside it
+    const shade = P.sunset ? 'rgba(70,40,20,0.42)' : 'rgba(70,50,20,0.3)';
+    K.blobs(c, P.sigma, 0.55, 3); c.fillStyle = shade; c.fill();
+    const canopy = (x, y, s) => {
+      c.fillStyle = '#3f5a26'; c.beginPath(); for (let j = 0; j < 14; j++) { const a = j / 14 * 6.28, rr = s * (0.8 + 0.25 * K.hash(x, j, 4)); c.lineTo(x + Math.cos(a) * rr * 1.4, y + Math.sin(a) * rr * 0.8); } c.fill();
+      c.fillStyle = '#58783a'; c.beginPath(); c.ellipse(x - s * 0.2, y - s * 0.15, s * 0.9, s * 0.45, 0, 0, 7); c.fill();
+    };
+    for (const ic of K.icons) canopy(ic.x - P.sigma * 0.55, ic.y - P.sigma * 0.35, 18 + (ic.w % 7));
+    for (const p of K.scatter(10, P.sigma + 40, 8, 20, 120)) {
+      c.fillStyle = shade; c.beginPath(); c.ellipse(p.x + 26, p.y + 18, 36, 14, 0.5, 0, 7); c.fill();
+      canopy(p.x, p.y, 20 + p.r * 10);
+    }
+    const herds = [];
+    const hr = K.rng(P.seed * 41 + 2);
+    for (let i = 0; i < 2; i++) herds.push({ y: H * (0.25 + hr() * 0.55), dir: i % 2 ? -1 : 1, kind: i % 2 ? 'giraffe' : 'elephant', off: hr() });
+    return { herds };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    if (P.herds) for (const h of state.herds) for (let k = 0; k < 4; k++) {
+      const u = ((t * 0.008 + h.off) % 1), base = h.dir > 0 ? -80 + u * (W + 160) : W + 80 - u * (W + 160);
+      const x = base - h.dir * k * 70, y = h.y + Math.sin(k * 2.1) * 18 + Math.sin(t * 0.5 + k) * 2;
+      c.save(); c.translate(x, y); c.scale(h.dir * 1.7, 1.7);
+      const step = Math.sin(t * 4 + k * 1.3) * 2;
+      c.fillStyle = 'rgba(60,35,15,0.35)'; c.beginPath(); c.ellipse(10, 12, h.kind === 'elephant' ? 18 : 12, 6, 0.4, 0, 7); c.fill();
+      if (h.kind === 'elephant') {
+        c.fillStyle = '#7d7468'; c.beginPath(); c.ellipse(0, 0, 15, 10, 0, 0, 7); c.fill();
+        c.fillStyle = '#6c6458'; c.beginPath(); c.ellipse(13, -6, 6, 8, 0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(13, 6, 6, 8, -0.5, 0, 7); c.fill();
+        c.fillStyle = '#7d7468'; c.beginPath(); c.ellipse(16, 0, 6, 5, 0, 0, 7); c.fill(); c.fillRect(20, -1.5, 7 + step, 3);
+      } else {
+        c.fillStyle = '#d99a3e'; c.beginPath(); c.ellipse(0, 0, 11, 6, 0, 0, 7); c.fill();
+        c.fillStyle = '#8a5523'; for (const [a, b] of [[-4, -2], [3, 2], [-1, 3], [5, -3]]) { c.beginPath(); c.arc(a, b, 1.6, 0, 7); c.fill(); }
+        c.strokeStyle = '#d99a3e'; c.lineWidth = 3; c.beginPath(); c.moveTo(8, 0); c.lineTo(26, -2 + step); c.stroke();
+        c.fillStyle = '#c4862f'; c.beginPath(); c.ellipse(28, -2 + step, 4, 2.6, 0, 0, 7); c.fill();
+      }
+      c.restore();
+    }
+    if (P.sunset) {
+      const g = c.createRadialGradient(W * 0.85, H * 0.1, 0, W * 0.85, H * 0.1, Math.max(W, H));
+      g.addColorStop(0, `rgba(255,170,80,${0.18 + 0.03 * Math.sin(t * 0.3)})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

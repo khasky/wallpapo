@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Coral Reef</title>
+<script src="scene-clock.js"></script>
+<script>
+// A shallow reef from above: icons sit in sandy clearings, corals crowd the open water, fish swim around the icons
+// and sunlight caustics play over everything.
+const CORAL = ['#ff6f91', '#ff9a5a', '#c77dff', '#ffd166', '#4cc9a8', '#f25c54'];
+const THEME = {
+  defaults: { sigma: 42, fish: 14, caustics: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0e8fa6'); g.addColorStop(1, '#0b6f8f');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 10) for (let x = 0; x < W; x += 10) {
+      const n = K.fbm((x + K.ox) / 260, (y + K.oy) / 260, 1);
+      c.fillStyle = `rgba(4,40,70,${Math.max(0, 0.55 - n) * 0.8})`; c.fillRect(x, y, 10, 10);
+    }
+    // sandy clearings with a pale shallow rim
+    K.blobs(c, P.sigma + 10, 0.5, 2); c.fillStyle = 'rgba(120,220,215,0.45)'; c.fill();
+    K.blobs(c, P.sigma, 0.5, 2); c.fillStyle = '#efdcae'; c.fill();
+    c.save(); K.blobs(c, P.sigma, 0.5, 2); c.clip();
+    const r = K.rng(P.seed * 3 + 4);
+    for (let i = 0; i < W * H / 400; i++) { const x = r() * W, y = r() * H; c.fillStyle = r() > 0.5 ? 'rgba(200,170,120,0.5)' : 'rgba(255,248,225,0.6)'; c.fillRect(x, y, 2, 1.2); }
+    c.restore();
+    // coral heads: clusters of round polyps and branching fans
+    for (const p of K.scatter(60, P.sigma + 16, 5, 4)) {
+      const col = CORAL[p.i % CORAL.length], s = 8 + p.r * 16;
+      if (p.i % 3 === 0) {
+        c.strokeStyle = col; c.lineWidth = 2.4; c.lineCap = 'round';
+        for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28 + p.r; c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo(p.x + Math.cos(a + 0.4) * s * 0.6, p.y + Math.sin(a + 0.4) * s * 0.6, p.x + Math.cos(a) * s, p.y + Math.sin(a) * s); c.stroke(); }
+      } else {
+        for (let k = 0; k < 9; k++) {
+          const a = k * 2.4 + p.r * 6, d = Math.sqrt(k / 9) * s;
+          c.fillStyle = k % 2 ? col : K.shade(col, 0.25);
+          c.beginPath(); c.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, s * 0.32, 0, 7); c.fill();
+        }
+      }
+    }
+    // a few sea urchins and starfish on the sand edge
+    for (const ic of K.icons.slice(0, 8)) {
+      const x = ic.x - P.sigma * 0.4, y = ic.y + ic.h + P.sigma * 0.3;
+      c.fillStyle = '#e8743b'; c.beginPath();
+      for (let j = 0; j < 10; j++) { const a = j / 10 * 6.28 - 1.57, rr = j % 2 ? 2.5 : 7; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      c.fill();
+    }
+    const fish = [];
+    const fr = K.rng(P.seed * 11 + 5);
+    for (let i = 0; i < P.fish; i++) fish.push({ x: fr() * W, y: fr() * H, a: fr() * 6.28, v: 26 + fr() * 30, col: CORAL[i % CORAL.length], s: 0.7 + fr() * 0.6 });
+    return { fish };
+  },
+  frame(c, K, t, dt) {
+    const { W, H, P, state } = K;
+    for (const f of state.fish) {
+      // steer away from icon clearings and screen edges, wander otherwise
+      const ahead = 30, ax = f.x + Math.cos(f.a) * ahead, ay = f.y + Math.sin(f.a) * ahead;
+      if (K.dist(ax, ay) < P.sigma + 8 || ax < 10 || ay < 10 || ax > W - 10 || ay > H - 10) f.a += 2.2 * dt; else f.a += (K.noise(t * 0.3, f.s * 9, 3) - 0.5) * 1.6 * dt;
+      f.x += Math.cos(f.a) * f.v * dt; f.y += Math.sin(f.a) * f.v * dt;
+      f.x = Math.min(W, Math.max(0, f.x)); f.y = Math.min(H, Math.max(0, f.y));
+      const wag = Math.sin(t * 10 + f.s * 20) * 0.35;
+      c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.scale(f.s, f.s);
+      c.fillStyle = 'rgba(0,30,50,0.25)'; c.beginPath(); c.ellipse(6, 8, 9, 4, 0, 0, 7); c.fill();
+      c.fillStyle = f.col; c.beginPath(); c.ellipse(0, 0, 10, 4.5, 0, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-8, 0); c.lineTo(-16, -5 + wag * 6); c.lineTo(-16, 5 + wag * 6); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(-2, -4.5, 2, 9);
+      c.restore();
+    }
+    if (!P.caustics) return;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(200,255,255,0.05)'; c.lineWidth = 2;
+    for (let i = 0; i < 26; i++) {
+      const x = (K.hash(i, 1) * W + t * 12) % W, y = (K.hash(i, 2) * H + t * 7) % H, s = 40 + K.hash(i, 3) * 50;
+      c.beginPath(); c.ellipse(x, y, s, s * 0.6, t * 0.2 + i, 0, 7); c.stroke();
+    }
+    c.restore();
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

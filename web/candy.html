@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Candy Land</title>
+<script src="scene-clock.js"></script>
+<script>
+// A sugar world from above: icons sit on marshmallow islands in a strawberry-milk sea, gumdrops and lollipops
+// dot the shores, cotton-candy clouds drift over.
+const SWEET = ['#ff6fa8', '#ffd23f', '#6fd6ff', '#a98bff', '#7ee08a', '#ff9f5a'];
+const THEME = {
+  defaults: { sigma: 38, clouds: 1, sprinkles: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#ffc7dd'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 6;
+    for (let y = -40; y < H + 40; y += 34) { c.beginPath(); for (let x = 0; x <= W; x += 20) c.lineTo(x, y + 10 * Math.sin((x + K.ox) / 70 + y)); c.stroke(); }
+    // marshmallow islands
+    c.save(); c.translate(0, 6); K.blobs(c, P.sigma, 0.6, 2); c.fillStyle = '#e79abb'; c.fill(); c.restore();
+    K.blobs(c, P.sigma, 0.6, 2); c.fillStyle = '#fff6fb'; c.fill();
+    K.blobs(c, P.sigma - 10, 0.6, 2); c.fillStyle = '#ffffff'; c.fill();
+    if (P.sprinkles) {
+      c.save(); K.blobs(c, P.sigma, 0.6, 2); c.clip();
+      const r = K.rng(P.seed * 3 + 7);
+      for (let i = 0; i < W * H / 260; i++) { const x = r() * W, y = r() * H; if (K.dist(x, y) > P.sigma) continue; c.save(); c.translate(x, y); c.rotate(r() * 3); c.fillStyle = SWEET[i % SWEET.length]; c.fillRect(-3, -1, 6, 2); c.restore(); }
+      c.restore();
+    }
+    // gumdrops and lollipops
+    for (const p of K.scatter(40, P.sigma + 14, 4, 10, 30)) {
+      const col = SWEET[p.i % SWEET.length], s = 8 + p.r * 9;
+      c.fillStyle = 'rgba(160,60,100,0.25)'; c.beginPath(); c.ellipse(p.x + 4, p.y + 5, s, s * 0.7, 0, 0, 7); c.fill();
+      if (p.i % 4 === 0) {
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + s, p.y + s * 1.4); c.stroke();
+        c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, s, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 2.5; c.beginPath();
+        for (let a = 0; a < 12; a += 0.2) { const rr = a / 12 * s; c.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); } c.stroke();
+      } else {
+        c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, s * 0.8, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(p.x - s * 0.25, p.y - s * 0.3, s * 0.25, 0, 7); c.fill();
+      }
+    }
+    return {};
+  },
+  frame(c, K, t) {
+    const { W, H, P } = K;
+    if (!P.clouds) return;
+    for (let i = 0; i < 6; i++) {
+      const x = ((K.hash(i, 1) * (W + 300) + t * (8 + K.hash(i, 2) * 6)) % (W + 300)) - 150, y = K.hash(i, 3) * H, s = 40 + K.hash(i, 4) * 40;
+      c.fillStyle = 'rgba(120,40,80,0.08)'; c.beginPath(); c.ellipse(x + 30, y + 40, s * 1.4, s * 0.6, 0, 0, 7); c.fill();
+      c.fillStyle = i % 2 ? 'rgba(255,170,215,0.55)' : 'rgba(190,220,255,0.55)';
+      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + (k - 2) * s * 0.45, y + Math.sin(k * 1.7) * s * 0.2, s * (0.45 + 0.1 * (k % 2)), 0, 7); c.fill(); }
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

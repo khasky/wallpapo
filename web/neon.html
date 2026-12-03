@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Neon City</title>
+<script src="scene-clock.js"></script>
+<script>
+// A cyberpunk city at night from above: icons are glowing skyscraper roofs, neon streets run between the blocks
+// and cars leave light trails.
+const NEON = ['#ff2bd6', '#00e5ff', '#ffe600', '#7b61ff', '#ff6b2b'];
+const THEME = {
+  defaults: { sigma: 26, traffic: 1, block: 96 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#07040f'; c.fillRect(0, 0, W, H);
+    const B = P.block, ox = -((K.ox % B) + B) % B, oy = -((K.oy % B) + B) % B;
+    const streetsX = [], streetsY = [];
+    for (let x = ox; x < W + B; x += B) streetsX.push(x);
+    for (let y = oy; y < H + B; y += B) streetsY.push(y);
+    // buildings: each block is split into a few dark roofs with lit edges and rooftop details
+    for (const x of streetsX) for (const y of streetsY) {
+      const bx = Math.floor((x - ox) / B) + Math.floor(K.ox / B), by = Math.floor((y - oy) / B) + Math.floor(K.oy / B);
+      const split = K.hash(bx, by, 1) > 0.5;
+      const parts = split ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.55], [0.5, 0.55, 0.5, 0.45]] : [[0, 0, 1, 0.5], [0, 0.5, 0.6, 0.5], [0.6, 0.5, 0.4, 0.5]];
+      for (const [px, py, pw, ph] of parts) {
+        const rx = x + 10 + px * (B - 20) + 2, ry = y + 10 + py * (B - 20) + 2, rw = pw * (B - 20) - 4, rh = ph * (B - 20) - 4;
+        const lum = 14 + 18 * K.hash(bx * 3 + px * 7, by * 3 + py * 7, 2);
+        c.fillStyle = `rgb(${lum + 6},${lum},${lum + 22})`; c.fillRect(rx, ry, rw, rh);
+        c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(rx + rw - 4, ry + 4, 4, rh - 4); c.fillRect(rx + 4, ry + rh - 4, rw - 4, 4);
+        const col = NEON[Math.floor(K.hash(bx + px * 5, by + py * 5, 3) * NEON.length)];
+        if (K.hash(bx + px, by + py, 4) > 0.55) { c.strokeStyle = col; c.globalAlpha = 0.65; c.lineWidth = 1.2; c.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1); c.globalAlpha = 1; }
+        // rooftop units and windows of light
+        for (let k = 0; k < 3; k++) { const hx = rx + K.hash(bx, by, 10 + k) * (rw - 8), hy = ry + K.hash(by, bx, 20 + k) * (rh - 8); c.fillStyle = '#2a2740'; c.fillRect(hx, hy, 7, 7); }
+      }
+    }
+    // neon streets
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const x of streetsX) { c.fillStyle = 'rgba(0,229,255,0.10)'; c.fillRect(x - 6, 0, 12, H); c.fillStyle = 'rgba(0,229,255,0.35)'; c.fillRect(x - 0.5, 0, 1, H); }
+    for (const y of streetsY) { c.fillStyle = 'rgba(255,43,214,0.10)'; c.fillRect(0, y - 6, W, 12); c.fillStyle = 'rgba(255,43,214,0.35)'; c.fillRect(0, y - 0.5, W, 1); }
+    c.restore();
+    // icons: tall towers with a helipad glow around them
+    c.save(); c.shadowColor = '#00e5ff'; c.shadowBlur = 18;
+    K.blobs(c, P.sigma + 1.5, 0.05, 1); c.fillStyle = '#00e5ff'; c.fill(); c.restore();
+    K.blobs(c, P.sigma, 0.05, 1); c.fillStyle = '#17132b'; c.fill();
+    const signs = K.scatter(14, P.sigma + 20, 7, 10, 80).map(p => ({ ...p, col: NEON[p.i % NEON.length] }));
+    return { streetsX, streetsY, signs };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    // traffic: light streaks along the streets, hidden where a tower stands
+    const n = Math.round(3 * P.traffic);
+    state.streetsX.forEach((x, i) => { for (let k = 0; k < n; k++) {
+      const dir = (i + k) % 2 ? 1 : -1, sp = 90 + K.hash(i, k, 5) * 90, y = ((K.hash(i, k, 6) * H + dir * t * sp) % H + H) % H, lane = dir * 3;
+      if (K.dist(x + lane, y) < P.sigma * 0.6) continue;
+      const g = c.createLinearGradient(x, y, x, y - dir * 40); g.addColorStop(0, dir > 0 ? 'rgba(255,240,200,0.95)' : 'rgba(255,60,60,0.95)'); g.addColorStop(1, 'rgba(255,60,60,0)');
+      c.fillStyle = g; c.fillRect(x + lane - 1, Math.min(y, y - dir * 40), 2, 40);
+    } });
+    state.streetsY.forEach((y, i) => { for (let k = 0; k < n; k++) {
+      const dir = (i + k) % 2 ? 1 : -1, sp = 90 + K.hash(k, i, 7) * 90, x = ((K.hash(k, i, 8) * W + dir * t * sp) % W + W) % W, lane = dir * 3;
+      if (K.dist(x, y + lane) < P.sigma * 0.6) continue;
+      const g = c.createLinearGradient(x, y, x - dir * 40, y); g.addColorStop(0, dir > 0 ? 'rgba(255,240,200,0.95)' : 'rgba(255,60,60,0.95)'); g.addColorStop(1, 'rgba(255,60,60,0)');
+      c.fillStyle = g; c.fillRect(Math.min(x, x - dir * 40), y + lane - 1, 40, 2);
+    } });
+    // flickering rooftop signs
+    for (const s of state.signs) {
+      const on = K.noise(t * 2 + s.i * 7, s.i, 9) > 0.25;
+      if (!on) continue;
+      c.fillStyle = s.col; c.globalAlpha = 0.85; c.fillRect(s.x - 10, s.y - 3, 20, 6);
+      c.globalAlpha = 0.18; c.beginPath(); c.arc(s.x, s.y, 22, 0, 7); c.fill();
+    }
+    c.globalAlpha = 0.25 + 0.1 * Math.sin(t * 2); K.blobs(c, P.sigma + 3, 0.05, 1); c.fillStyle = '#ff2bd6'; c.fill();
+    c.restore();
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

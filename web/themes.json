@@ -1,0 +1,2238 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "meadow",
+      "adaptive": true,
+      "name": "Meadow",
+      "desc": "A pen-and-wash meadow where your icons hide in white clouds that cast dark green shadows",
+      "page": "meadow.html",
+      "status": "ready",
+      "thumb": "url(thumbs/meadow.webp?v=5d36b1f2d4) center / cover no-repeat, radial-gradient(ellipse 22% 16% at 36% 38%, #fdfeff 60%, #dfe7ef 75%, transparent 78%), radial-gradient(ellipse 22% 16% at 46% 58%, #5f8a3e 70%, transparent 74%), radial-gradient(ellipse 18% 13% at 72% 70%, #fdfeff 60%, #dfe7ef 75%, transparent 78%), radial-gradient(ellipse 18% 13% at 80% 86%, #5f8a3e 70%, transparent 74%), linear-gradient(160deg, #c3d684 0%, #a2c06a 100%)",
+      "thumbSource": "custom",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Cloud size",
+              "hint": "How far the clouds around your icons spread out",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Clouds",
+          "params": [
+            {
+              "key": "cover",
+              "label": "Clouds over the meadow",
+              "hint": "How many clouds drift over the open meadow",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "default": 0.3,
+              "format": "percent"
+            },
+            {
+              "key": "flow",
+              "label": "Drift speed",
+              "hint": "How fast the clouds drift and their puffs change",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        },
+        {
+          "name": "Characters",
+          "params": [
+            {
+              "key": "showBoy",
+              "label": "Show boy",
+              "hint": "Show or hide the boy together with his kite",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "showCat",
+              "label": "Show kitten",
+              "hint": "The little black kitten resting on the grass",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "desc": "The shoreline curves around your files as waves roll up the sand",
+      "page": "flat.html",
+      "status": "ready",
+      "thumb": "url(thumbs/beach.webp?v=017578bc5c) center / cover no-repeat, linear-gradient(160deg, #f6ecdf 0%, #f6ecdf 34%, #bfeee0 36%, #57cfd0 55%, #0f9fc4 78%, #0a86b0 100%)",
+      "thumbSource": "custom",
+      "groups": [
+        {
+          "name": "Shoreline",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Distance from icons",
+              "hint": "How far the shoreline sits from your icons",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 85,
+              "unit": "px"
+            },
+            {
+              "key": "warp",
+              "label": "Winding coast",
+              "hint": "How much the shoreline twists and turns",
+              "min": 0,
+              "max": 80,
+              "step": 1,
+              "default": 34
+            }
+          ]
+        },
+        {
+          "name": "Water",
+          "params": [
+            {
+              "key": "shoal",
+              "label": "Clear shallows",
+              "hint": "How wide the see-through water over the sand is",
+              "min": 0,
+              "max": 300,
+              "step": 1,
+              "default": 110,
+              "unit": "px"
+            },
+            {
+              "key": "shallow",
+              "label": "Shallow sea",
+              "hint": "How far the water fades from turquoise to deep blue",
+              "min": 120,
+              "max": 700,
+              "step": 1,
+              "default": 260,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "palms",
+              "label": "Coconut palms",
+              "hint": "Number of coastal palms; 0 to hide. Fewer appear if there is not enough sand.",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 4,
+              "unit": ""
+            },
+            {
+              "key": "kayaks",
+              "label": "Kayaks",
+              "min": 0,
+              "max": 4,
+              "step": 1,
+              "default": 2,
+              "unit": ""
+            },
+            {
+              "key": "birds",
+              "label": "Seabirds",
+              "hint": "Gulls gliding and circling overhead",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "adaptive": true
+    },
+    {
+      "id": "beach-turquoise",
+      "name": "Maldives",
+      "desc": "Turquoise water and pale beige sand, with schools of little fish swimming between dark coral reefs",
+      "status": "ready",
+      "thumb": "url(thumbs/maldives.webp?v=4ebfbc8e82) center / cover no-repeat, linear-gradient(160deg, #fcf3e1 0%, #fcf3e1 34%, #b8eee0 36%, #26dad1 55%, #1cc6c3 78%, #19b3b5 100%)",
+      "thumbSource": "custom",
+      "page": "maldives.html",
+      "groups": [
+        {
+          "name": "Shoreline",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Distance from icons",
+              "hint": "How far the shoreline sits from your icons",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 85,
+              "unit": "px"
+            },
+            {
+              "key": "warp",
+              "label": "Winding coast",
+              "hint": "How much the shoreline twists and turns",
+              "min": 0,
+              "max": 80,
+              "step": 1,
+              "default": 34
+            }
+          ]
+        },
+        {
+          "name": "Water",
+          "params": [
+            {
+              "key": "shoal",
+              "label": "Clear shallows",
+              "hint": "How wide the see-through water over the sand is",
+              "min": 0,
+              "max": 300,
+              "step": 1,
+              "default": 110,
+              "unit": "px"
+            },
+            {
+              "key": "shallow",
+              "label": "Shallow sea",
+              "hint": "The distance from pale mint shallows to deep turquoise",
+              "min": 120,
+              "max": 700,
+              "step": 1,
+              "default": 260,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "palms",
+              "label": "Coconut palms",
+              "hint": "Number of coastal palms; 0 to hide. Fewer appear if there is not enough sand.",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 4,
+              "unit": ""
+            },
+            {
+              "key": "kayaks",
+              "label": "Kayaks",
+              "min": 0,
+              "max": 4,
+              "step": 1,
+              "default": 2,
+              "unit": ""
+            },
+            {
+              "key": "birds",
+              "label": "Seabirds",
+              "hint": "Gulls gliding and circling overhead",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3,
+              "unit": ""
+            },
+            {
+              "key": "fishSchools",
+              "label": "Fish schools",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 4
+            }
+          ]
+        }
+      ],
+      "adaptive": true
+    },
+    {
+      "id": "lake",
+      "name": "Lake",
+      "desc": "Watercolor grass surrounds a clear lake, with painted stones beneath the shallows and crisp reflections of puffy clouds",
+      "status": "ready",
+      "thumb": "url(thumbs/lake.webp?v=e22cfe9d6a) center / cover no-repeat, linear-gradient(110deg, #abc475 0%, #bdce88 31%, #a79b66 33%, #0bb8bb 41%, #0fa4a5 66%, #12948e 100%)",
+      "thumbSource": "custom",
+      "page": "lake.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Shore",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Grassy shore",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72
+            },
+            {
+              "key": "warp",
+              "label": "Winding shore",
+              "min": 0,
+              "max": 80,
+              "step": 1,
+              "default": 40
+            }
+          ]
+        },
+        {
+          "name": "Water",
+          "params": [
+            {
+              "key": "shoal",
+              "label": "Clear shallows",
+              "min": 0,
+              "max": 280,
+              "step": 1,
+              "default": 100
+            },
+            {
+              "key": "depth",
+              "label": "Water depth",
+              "min": 60,
+              "max": 600,
+              "step": 1,
+              "default": 230
+            },
+            {
+              "key": "flow",
+              "label": "Water movement",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1
+            }
+          ]
+        },
+        {
+          "name": "Clouds",
+          "params": [
+            {
+              "key": "clouds",
+              "label": "Cloud count",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "Sky",
+      "desc": "A cartoon blue sky where your icons sit on puffy round clouds — day, dusk or night",
+      "status": "ready",
+      "thumb": "url(thumbs/sky.webp?v=d706a0326d) center / cover no-repeat, radial-gradient(ellipse 30% 20% at 30% 40%, #fbfdff 55%, #c2ddf5 57%, #c2ddf5 75%, transparent 77%), radial-gradient(ellipse 24% 15% at 74% 68%, #fbfdff 55%, #c2ddf5 57%, #c2ddf5 75%, transparent 77%), linear-gradient(180deg, #3385cc 0%, #80bfe6 100%)",
+      "thumbSource": "custom",
+      "page": "sky.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Time of day",
+          "params": [
+            {
+              "key": "time",
+              "label": "Time of day",
+              "options": [
+                "Auto",
+                "Day",
+                "Dusk",
+                "Night"
+              ],
+              "default": 0
+            }
+          ]
+        },
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Cloud size",
+              "hint": "How far the clouds spread out from your icons",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Clouds",
+          "params": [
+            {
+              "key": "cover",
+              "label": "Clouds in the sky",
+              "hint": "How many clouds drift across the open sky",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "default": 0.3,
+              "format": "percent"
+            },
+            {
+              "key": "flow",
+              "label": "Drift speed",
+              "hint": "How fast the clouds drift and their puffs change",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "birds",
+              "label": "Birds",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3
+            },
+            {
+              "key": "plane",
+              "label": "Plane",
+              "options": [
+                "Never",
+                "Now and then",
+                "Often"
+              ],
+              "default": 1
+            },
+            {
+              "key": "moon",
+              "label": "Moon",
+              "options": [
+                "Off",
+                "On"
+              ],
+              "default": 1
+            },
+            {
+              "key": "stars",
+              "label": "Star size",
+              "min": 0,
+              "max": 3,
+              "step": 1,
+              "default": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "desc": "Looking down on a blue ocean — your icons hide in white clouds whose shadows fall on the sea",
+      "status": "ready",
+      "thumb": "url(thumbs/ocean.webp?v=a503d4f275) center / cover no-repeat, radial-gradient(ellipse 22% 16% at 36% 38%, #fbfdff 60%, #d5e4f5 75%, transparent 78%), radial-gradient(ellipse 22% 16% at 46% 58%, #1c58b4 70%, transparent 74%), radial-gradient(ellipse 18% 13% at 72% 70%, #fbfdff 60%, #d5e4f5 75%, transparent 78%), radial-gradient(ellipse 18% 13% at 80% 86%, #1c58b4 70%, transparent 74%), linear-gradient(160deg, #2a72d4 0%, #3a86e0 100%)",
+      "thumbSource": "custom",
+      "page": "ocean.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Cloud size",
+              "hint": "How far the clouds around your icons spread out",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Clouds",
+          "params": [
+            {
+              "key": "cover",
+              "label": "Clouds over the sea",
+              "hint": "How many clouds drift over the open sea",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "default": 0.3,
+              "format": "percent"
+            },
+            {
+              "key": "flow",
+              "label": "Drift speed",
+              "hint": "How fast the clouds drift and their puffs change",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "boats",
+              "label": "Sailboats",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3
+            },
+            {
+              "key": "yachts",
+              "label": "Yachts",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 2
+            },
+            {
+              "key": "birds",
+              "label": "Seabirds",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "desc": "Your icons sit in a clearing ringed by gouache cartoon trees swaying in the breeze",
+      "status": "ready",
+      "thumb": "url(thumbs/forest.webp?v=d70cf321e5) center / cover no-repeat, radial-gradient(ellipse 30% 26% at 48% 52%, #c3d684 92%, transparent 96%), radial-gradient(circle at 14% 22%, #1f5a3a 9%, transparent 10%), radial-gradient(circle at 30% 14%, #4f8f5a 8%, transparent 9%), radial-gradient(circle at 82% 30%, #2f6e6a 10%, transparent 11%), radial-gradient(circle at 70% 86%, #8a9a3a 9%, transparent 10%), radial-gradient(circle at 22% 84%, #3c6f7c 10%, transparent 11%), linear-gradient(160deg, #2d6a45 0%, #3f7f50 50%, #2a5a48 100%)",
+      "thumbSource": "custom",
+      "page": "forest.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Clearing size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Trees",
+          "params": [
+            {
+              "key": "wind",
+              "label": "Wind",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "birds",
+              "label": "Birds",
+              "min": 0,
+              "max": 12,
+              "step": 1,
+              "default": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pinkforest",
+      "name": "Pink Forest",
+      "desc": "A watercolor forest: translucent pink treetops on fine ink trunks",
+      "status": "ready",
+      "thumb": "url(thumbs/pink%20forest.webp?v=56b5ef8117) center / cover no-repeat, radial-gradient(circle at 18% 30%, rgba(236,140,150,0.55) 13%, transparent 14%), radial-gradient(circle at 34% 20%, rgba(248,196,160,0.6) 11%, transparent 12%), radial-gradient(circle at 78% 26%, rgba(240,160,170,0.55) 14%, transparent 15%), radial-gradient(circle at 66% 78%, rgba(250,214,110,0.55) 12%, transparent 13%), radial-gradient(circle at 24% 80%, rgba(226,90,100,0.5) 11%, transparent 12%), radial-gradient(circle at 86% 74%, rgba(244,176,170,0.6) 13%, transparent 14%), linear-gradient(160deg, #fbf6ee 0%, #f5ede2 100%)",
+      "thumbSource": "custom",
+      "page": "pinkforest.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Clearing size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Trees",
+          "params": [
+            {
+              "key": "wind",
+              "label": "Wind",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "birds",
+              "label": "Birds",
+              "min": 0,
+              "max": 12,
+              "step": 1,
+              "default": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "name": "Hand-drawn City",
+      "desc": "A bird's-eye map of an old town: rows of ink-drawn houses line the streets, and your icons sit in the squares",
+      "status": "ready",
+      "thumb": "url(thumbs/hand%20draw%20city.webp?v=651f4911f8) center / cover no-repeat, radial-gradient(ellipse 24% 22% at 44% 52%, #f3eed0 92%, transparent 96%), radial-gradient(circle at 74% 28%, #e3a184 8%, transparent 9%), linear-gradient(168deg, transparent 62%, #b9c98f 62%, #b9c98f 70%, transparent 70%), repeating-linear-gradient(180deg, #faf6e2 0 9px, #5b4a3a 9px 10px, #f3eed0 10px 13px), #f3eed0",
+      "thumbSource": "custom",
+      "page": "map.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Square size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Town",
+          "params": [
+            {
+              "key": "canals",
+              "label": "Canals",
+              "min": 0,
+              "max": 5,
+              "step": 1,
+              "default": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citymap",
+      "name": "Colorful City",
+      "desc": "An illustrated city map with red roofs and yellow, pink and blue walls; your icons sit in the squares",
+      "status": "ready",
+      "thumb": "url(thumbs/colorful%20city.webp?v=501e0d3db3) center / cover no-repeat, radial-gradient(ellipse 22% 20% at 40% 54%, #f4f1ea 92%, transparent 96%), repeating-linear-gradient(90deg, #d9493a 0 13px, #f4f1ea 13px 16px, #e8654c 16px 27px, #f4f1ea 27px 30px), repeating-linear-gradient(0deg, #f3c63f 0 3px, #d9493a 3px 16px, #f4f1ea 16px 19px), #f4f1ea",
+      "thumbSource": "custom",
+      "page": "citymap.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Square size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worldmap",
+      "name": "Old Map",
+      "desc": "A parchment continent: icons become seas, dotted roads link towns, and horse-drawn wagons carry supplies between them",
+      "status": "ready",
+      "thumb": "url(thumbs/old%20map.webp?v=92fa0e2171) center / cover no-repeat, radial-gradient(ellipse 24% 30% at 30% 44%, #f2e6c4 84%, #4a3520 86%, #4a3520 90%, #e3cf9f 92%, #4a3520 94%, transparent 96%), radial-gradient(ellipse 14% 20% at 74% 62%, #f2e6c4 80%, #4a3520 84%, #4a3520 89%, transparent 92%), radial-gradient(ellipse 40% 50% at 62% 30%, #ddc597 0%, transparent 100%), #e9d8ac",
+      "thumbSource": "custom",
+      "page": "worldmap.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Sea size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "ships",
+              "label": "Sailing ships",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 5
+            },
+            {
+              "key": "wagons",
+              "label": "Trade wagons",
+              "min": 0,
+              "max": 8,
+              "step": 1,
+              "default": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nauticalmap",
+      "name": "Nautical Chart",
+      "desc": "A parchment sea chart with coastal ports and lighthouses, winding sea routes, sailing ships and hand-drawn sea monsters",
+      "status": "ready",
+      "thumb": "url(thumbs/nautical%20chart.webp?v=e8192416ef) center / cover no-repeat, radial-gradient(ellipse 25% 70% at 12% 50%, #d6ba85 70%, #4a3520 72%, #efe0b9 75%, transparent 79%), radial-gradient(ellipse 13% 24% at 72% 55%, #d6ba85 68%, #4a3520 73%, transparent 78%), #f0e0b8",
+      "thumbSource": "custom",
+      "page": "nauticalmap.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Land size",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "ships",
+              "label": "Sailing ships",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus Pond",
+      "desc": "Lotus leaves and blossoms fill the pond, with koi swimming between the leaves and icons and leaving ripples",
+      "status": "ready",
+      "thumb": "url(thumbs/lotus.webp) center / cover no-repeat, radial-gradient(circle at 72% 36%, #f39abb 0 4%, transparent 4.5%), radial-gradient(circle at 70% 42%, #8fd08a 0 15%, #2f6b5a 15.5% 16.5%, transparent 17%), radial-gradient(circle at 26% 64%, #a8dc9a 0 14%, #2f6b5a 14.5% 15.5%, transparent 16%), radial-gradient(circle at 46% 26%, #6fbf95 0 9%, #2f6b5a 9.5% 10.5%, transparent 11%), radial-gradient(circle at 52% 74%, #9fd69a 0 7%, transparent 7.5%), #317375",
+      "page": "lotus.html",
+      "adaptive": true,
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "density",
+              "label": "Lotus leaf density",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "default": 0.72
+            },
+            {
+              "key": "sigma",
+              "label": "Open water",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 72
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "fish",
+              "label": "Koi",
+              "min": 0,
+              "max": 12,
+              "step": 1,
+              "default": 5
+            },
+            {
+              "key": "flowers",
+              "label": "Lotus flowers",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "default": 0.35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosmos",
+      "name": "Cosmos",
+      "desc": "Screen-printed deep space: marbled planets and icy rings stay clear of your icons amid violet nebulae and four-point stars",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Clear space",
+              "hint": "How much open starry sky stays clear around your icons so planets avoid them",
+              "min": 40,
+              "max": 200,
+              "step": 1,
+              "default": 85,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Starfield",
+          "params": [
+            {
+              "key": "nebula",
+              "label": "Nebula density",
+              "hint": "How vivid the indigo-violet nebula mist appears in deep space; set to 0 to hide",
+              "min": 0,
+              "max": 1.5,
+              "step": 0.05,
+              "default": 1,
+              "format": "percent"
+            },
+            {
+              "key": "flow",
+              "label": "Motion speed",
+              "hint": "How fast the marbled planets spin and stars twinkle; 0 freezes the scene",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        },
+        {
+          "name": "Details",
+          "params": [
+            {
+              "key": "planets",
+              "label": "Planets",
+              "hint": "Number of marbled planets in open space (including the ringed giant); reduced automatically if space is tight",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "default": 6,
+              "unit": ""
+            },
+            {
+              "key": "ufo",
+              "label": "Flying saucer",
+              "hint": "A retro screen-printed saucer curves across open space and steers around your icons",
+              "options": [
+                "Off",
+                "Occasionally",
+                "Often"
+              ],
+              "default": 1
+            },
+            {
+              "key": "stars",
+              "label": "Starlight",
+              "hint": "Brightness of the starfield and four-point cross stars",
+              "min": 0.5,
+              "max": 2,
+              "step": 0.1,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "cosmos.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "radial-gradient(circle at 65% 42%,#c6a9bb 9%,transparent 10%),linear-gradient(140deg,#1a1738,#795586,#252043)"
+    },
+    {
+      "id": "glass",
+      "name": "Liquid Glass",
+      "desc": "A blue-and-pink twilight mirror horizon where desktop icons gather inside crystal-clear liquid glass cards with softly refracted edges",
+      "groups": [
+        {
+          "name": "Liquid glass",
+          "params": [
+            {
+              "key": "glassTone",
+              "label": "Glass style",
+              "hint": "Switch between light frosted, dark frosted, or clear liquid glass",
+              "options": [
+                "Light frosted",
+                "Dark frosted",
+                "Clear liquid"
+              ],
+              "default": 0
+            },
+            {
+              "key": "blur",
+              "label": "Frost blur",
+              "hint": "How softly the background blurs inside each card; 0% gives pure clear refraction",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "default": 46,
+              "format": "percentValue"
+            },
+            {
+              "key": "refract",
+              "label": "Refraction",
+              "hint": "Optical edge refraction and subtle color dispersion along the curved glass rim",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "default": 68,
+              "format": "percentValue"
+            },
+            {
+              "key": "tint",
+              "label": "Glass tint",
+              "hint": "Opacity of the translucent glass surface veil",
+              "min": 0,
+              "max": 80,
+              "step": 1,
+              "default": 14,
+              "format": "percentValue"
+            },
+            {
+              "key": "radius",
+              "label": "Corner radius",
+              "hint": "Continuous-curvature corner radius of each liquid glass card",
+              "min": 8,
+              "max": 56,
+              "step": 1,
+              "default": 26,
+              "unit": "px"
+            },
+            {
+              "key": "pad",
+              "label": "Card padding",
+              "hint": "Extra space around desktop icons inside each glass card",
+              "min": 4,
+              "max": 32,
+              "step": 1,
+              "default": 14,
+              "unit": "px"
+            }
+          ]
+        }
+      ],
+      "page": "glass.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "linear-gradient(165deg,#607caf,#f2c0ca,#697aa6)"
+    },
+    {
+      "id": "aurora",
+      "name": "Northern Lights",
+      "desc": "A polar night sea where icons rest on ice floes while aurora curtains ripple across the sky",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Ice floe size",
+              "hint": "How far the ice spreads around your icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 34,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "aurora",
+              "label": "Aurora",
+              "hint": "Show the aurora curtains",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "stars",
+              "label": "Stars",
+              "hint": "Density of the stars",
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "aurora.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/aurora.webp?v=34ae3fe6eb) center / cover no-repeat, linear-gradient(170deg,#04101f,#1f6f5a,#0d2c3d)"
+    },
+    {
+      "id": "dunes",
+      "name": "Desert Dunes",
+      "desc": "Wind-carved dunes whose ripples bend around calm hollows under each icon while a caravan crosses the sand",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Hollow size",
+              "hint": "How wide the calm hollow around each icon is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 46,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "caravan",
+              "label": "Caravan",
+              "hint": "Show the camel caravan",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "wind",
+              "label": "Blowing sand",
+              "hint": "Amount of drifting sand",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "dunes.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/dunes.webp?v=dfe2278276) center / cover no-repeat, linear-gradient(160deg,#f0cf98,#e2b679,#b98245)"
+    },
+    {
+      "id": "autumn",
+      "name": "Autumn Park",
+      "desc": "An October park where gravel paths open around your icons under glowing maple canopies and falling leaves",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Path width",
+              "hint": "How wide the gravel path around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 40,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "trees",
+              "label": "Trees",
+              "hint": "Number of maple trees",
+              "min": 0,
+              "max": 60,
+              "step": 1,
+              "default": 22
+            },
+            {
+              "key": "leaves",
+              "label": "Falling leaves",
+              "hint": "Amount of falling leaves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "autumn.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/autumn.webp?v=3b360996e1) center / cover no-repeat, linear-gradient(160deg,#7d8c3c,#f08a24,#c23b22)"
+    },
+    {
+      "id": "winter",
+      "name": "Winter Village",
+      "desc": "A snowy village with trodden paths around your icons, cottages with smoking chimneys and steady snowfall",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Path width",
+              "hint": "How wide the trodden snow around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 38,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "houses",
+              "label": "Cottages",
+              "hint": "Number of cottages",
+              "min": 0,
+              "max": 30,
+              "step": 1,
+              "default": 10
+            },
+            {
+              "key": "night",
+              "label": "Time of day",
+              "hint": "Day or night with glowing windows",
+              "options": [
+                "Day",
+                "Night"
+              ],
+              "default": 0
+            },
+            {
+              "key": "snow",
+              "label": "Snowfall",
+              "hint": "Amount of falling snow",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "winter.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/winter.webp?v=44000a2906) center / cover no-repeat, linear-gradient(170deg,#eef4fa,#c9d6e4,#8b4a32)"
+    },
+    {
+      "id": "reef",
+      "name": "Coral Reef",
+      "desc": "A sunlit shallow reef where icons sit in sandy clearings and colorful fish swim around them",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Clearing size",
+              "hint": "How wide the sandy clearing around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 42,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "fish",
+              "label": "Fish",
+              "hint": "Number of fish",
+              "min": 0,
+              "max": 40,
+              "step": 1,
+              "default": 14
+            },
+            {
+              "key": "caustics",
+              "label": "Caustics",
+              "hint": "Show the light ripples",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "reef.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/reef.webp?v=ccc0067dfb) center / cover no-repeat, linear-gradient(160deg,#0e8fa6,#ff6f91,#efdcae)"
+    },
+    {
+      "id": "terraces",
+      "name": "Rice Terraces",
+      "desc": "Flooded rice terraces stepping across the screen, leveled into a calm paddy under each icon, with clouds reflected in the water",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Paddy size",
+              "hint": "How wide the level paddy under icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 40,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "steps",
+              "label": "Terrace steps",
+              "hint": "Number of terrace levels",
+              "min": 4,
+              "max": 16,
+              "step": 1,
+              "default": 9
+            },
+            {
+              "key": "clouds",
+              "label": "Cloud reflections",
+              "hint": "Show clouds reflected in the water",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "terraces.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/terraces.webp?v=c04d65c8ba) center / cover no-repeat, linear-gradient(160deg,#76b6be,#76a83e,#405c28)"
+    },
+    {
+      "id": "volcano",
+      "name": "Volcanic Island",
+      "desc": "Black basalt with glowing lava rivers that cool to stone before they reach your icons, embers drifting up",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Safe ground",
+              "hint": "How wide the cooled rock around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 44,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "lava",
+              "label": "Lava width",
+              "hint": "Width of the lava rivers",
+              "min": 0.3,
+              "max": 2,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "embers",
+              "label": "Embers",
+              "hint": "Show rising embers",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "volcano.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/volcano.webp?v=4c78520588) center / cover no-repeat, linear-gradient(160deg,#2a2424,#ff6a1a,#3a3434)"
+    },
+    {
+      "id": "neon",
+      "name": "Neon City",
+      "desc": "A cyberpunk city at night where icons are glowing tower roofs and light trails race along neon streets",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Tower margin",
+              "hint": "How far the tower roof extends around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 26,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "block",
+              "label": "Block size",
+              "hint": "Size of the city blocks",
+              "min": 64,
+              "max": 160,
+              "step": 1,
+              "default": 96,
+              "unit": "px"
+            },
+            {
+              "key": "traffic",
+              "label": "Traffic",
+              "hint": "Amount of traffic",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "neon.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/neon.webp?v=4356e19f96) center / cover no-repeat, linear-gradient(160deg,#07040f,#ff2bd6,#00e5ff)"
+    },
+    {
+      "id": "zen",
+      "name": "Japanese Garden",
+      "desc": "A dry zen garden where icons are the stones, ringed by raked circles, with maples and drifting cherry petals",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Stone margin",
+              "hint": "Gap between icons and the first raked ring",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 30,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "rings",
+              "label": "Raked rings",
+              "hint": "Number of rings around each stone",
+              "min": 1,
+              "max": 9,
+              "step": 1,
+              "default": 5
+            },
+            {
+              "key": "petals",
+              "label": "Petals",
+              "hint": "Amount of drifting petals",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "zen.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/zen.webp?v=413699dea8) center / cover no-repeat, linear-gradient(160deg,#e9e1cf,#93ad57,#d9503a)"
+    },
+    {
+      "id": "savanna",
+      "name": "Savanna",
+      "desc": "Golden-hour savanna where icons rest in acacia shade while elephants and giraffes cross the plain",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Shade size",
+              "hint": "How wide the shade around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 40,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "herds",
+              "label": "Herds",
+              "hint": "Show the walking herds",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "sunset",
+              "label": "Light",
+              "hint": "Midday or golden-hour light",
+              "options": [
+                "Midday",
+                "Golden hour"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "savanna.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/savanna.webp?v=7429908657) center / cover no-repeat, linear-gradient(160deg,#d9a74a,#58783a,#c48a3a)"
+    },
+    {
+      "id": "rain",
+      "name": "Rainy Window",
+      "desc": "Blurred city lights behind a rain-streaked window, wiped clear around your icons, with drops running around them",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Clear patch",
+              "hint": "How wide the wiped glass around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 30,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "rain",
+              "label": "Rain",
+              "hint": "Number of running drops",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "default": 1,
+              "format": "percent"
+            },
+            {
+              "key": "warm",
+              "label": "Lights",
+              "hint": "Color of the city lights",
+              "options": [
+                "Cool",
+                "Warm"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "rain.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/rain.webp?v=4e0185ae45) center / cover no-repeat, linear-gradient(170deg,#1b2233,#ffb45a,#2c2a3a)"
+    },
+    {
+      "id": "candy",
+      "name": "Candy Land",
+      "desc": "Marshmallow islands under your icons in a strawberry-milk sea, with gumdrops, lollipops and cotton-candy clouds",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Island size",
+              "hint": "How far the marshmallow spreads around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 38,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "clouds",
+              "label": "Cotton clouds",
+              "hint": "Show drifting cotton-candy clouds",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "sprinkles",
+              "label": "Sprinkles",
+              "hint": "Show sprinkles on the islands",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "candy.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/candy.webp?v=a10fe43e4a) center / cover no-repeat, linear-gradient(160deg,#ffc7dd,#fff6fb,#6fd6ff)"
+    },
+    {
+      "id": "pixel",
+      "name": "Pixel World",
+      "desc": "A retro tile map where icons stand on stone plazas joined by dirt roads, with a tiny hero wandering about",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Plaza size",
+              "hint": "How wide the stone plaza around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 24,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "water",
+              "label": "Water",
+              "hint": "How much of the map is water",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "default": 50,
+              "format": "percentValue"
+            },
+            {
+              "key": "hero",
+              "label": "Hero",
+              "hint": "Show the wandering hero",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "pixel.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/pixel.webp?v=38cee6291e) center / cover no-repeat, linear-gradient(160deg,#5cb85c,#3b6fd1,#9a9aa6)"
+    },
+    {
+      "id": "abyss",
+      "name": "Underwater Abyss",
+      "desc": "The pitch-dark deep sea where icons glow like anemones and bioluminescent jellyfish drift by",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Glow size",
+              "hint": "How far the glow spreads around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 40,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "jellies",
+              "label": "Jellyfish",
+              "hint": "Number of jellyfish",
+              "min": 0,
+              "max": 20,
+              "step": 1,
+              "default": 7
+            },
+            {
+              "key": "glow",
+              "label": "Bioluminescence",
+              "hint": "Brightness of the glowing life",
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "abyss.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/abyss.webp?v=65b1b86c4f) center / cover no-repeat, linear-gradient(170deg,#02101f,#28dcc8,#000409)"
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "desc": "An engineering blueprint that frames every icon with dashed outlines and dimension lines, with turning gears",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Frame margin",
+              "hint": "Gap between icons and their dashed frame",
+              "min": 4,
+              "max": 60,
+              "step": 1,
+              "default": 18,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "gears",
+              "label": "Gears",
+              "hint": "Number of gears",
+              "min": 0,
+              "max": 16,
+              "step": 1,
+              "default": 6
+            },
+            {
+              "key": "dims",
+              "label": "Dimensions",
+              "hint": "Show dimension lines",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "blueprint.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/blueprint.webp?v=8f25d44e73) center / cover no-repeat, linear-gradient(160deg,#0f4c8a,#2f6fb0,#0f4c8a)"
+    },
+    {
+      "id": "touchgrass",
+      "name": "Touch Grass",
+      "desc": "Grey concrete everywhere except around your icons, where grass breaks through and grows lusher over time",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Lawn size",
+              "hint": "How far the grass spreads around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 44,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "growth",
+              "label": "Grass height",
+              "hint": "How tall the grass grows",
+              "min": 0.3,
+              "max": 2,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "reminders",
+              "label": "Reminders",
+              "hint": "Show gentle reminders to go outside",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "touchgrass.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/touchgrass.webp?v=4451a33f5a) center / cover no-repeat, linear-gradient(160deg,#9b9a97,#5fb046,#9b9a97)"
+    },
+    {
+      "id": "doomscroll",
+      "name": "Doomscroll",
+      "desc": "An endless social feed scrolling behind your desktop, with icons as pinned posts that keep collecting hearts",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Post margin",
+              "hint": "How far the pinned post extends around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 22,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "speed",
+              "label": "Scroll speed",
+              "hint": "How fast the feed scrolls",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            },
+            {
+              "key": "dark",
+              "label": "Mode",
+              "hint": "Light or dark feed",
+              "options": [
+                "Light",
+                "Dark"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "doomscroll.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/doomscroll.webp?v=c714544b18) center / cover no-repeat, linear-gradient(160deg,#0d0f14,#ff3b6b,#171a22)"
+    },
+    {
+      "id": "vaporwave",
+      "name": "Vaporwave Mall",
+      "desc": "A striped sunset over a neon grid with palms and a marble bust, where icons stand on marble plinths",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Plinth margin",
+              "hint": "How far the marble plinth extends around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 26,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "grid",
+              "label": "Grid",
+              "hint": "Show the moving neon grid",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "text",
+              "label": "Text",
+              "hint": "Show the drifting AESTHETIC text",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "vaporwave.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/vaporwave.webp?v=dd1aff837f) center / cover no-repeat, linear-gradient(170deg,#2b1055,#d53a9d,#6ef3ff)"
+    },
+    {
+      "id": "brainrot",
+      "name": "Brainrot Aquarium",
+      "desc": "A murky aquarium of goofy meme fish that crowd around your icons and blurt internet slang",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "House size",
+              "hint": "How far the coral house extends around icons",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 34,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "fish",
+              "label": "Fish",
+              "hint": "Number of fish",
+              "min": 0,
+              "max": 40,
+              "step": 1,
+              "default": 16
+            },
+            {
+              "key": "chatter",
+              "label": "Slang bubbles",
+              "hint": "Show speech bubbles",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "brainrot.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/brainrot.webp?v=e0788d247d) center / cover no-repeat, linear-gradient(160deg,#2f7d6d,#ff9fb8,#174a43)"
+    },
+    {
+      "id": "thisisfine",
+      "name": "This Is Fine",
+      "desc": "A cosy cartoon room on fire, where the flames politely stop at your icons, each with a calm rug and a warm mug",
+      "groups": [
+        {
+          "name": "Around icons",
+          "params": [
+            {
+              "key": "sigma",
+              "label": "Calm zone",
+              "hint": "How wide the fire-free rug around icons is",
+              "min": 10,
+              "max": 90,
+              "step": 1,
+              "default": 34,
+              "unit": "px"
+            }
+          ]
+        },
+        {
+          "name": "Scene",
+          "params": [
+            {
+              "key": "panic",
+              "label": "Panic level",
+              "hint": "How wild the fire is",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "default": 50,
+              "format": "percentValue"
+            },
+            {
+              "key": "mugs",
+              "label": "Mugs",
+              "hint": "Show the steaming mugs",
+              "options": [
+                "Hide",
+                "Show"
+              ],
+              "default": 1
+            },
+            {
+              "key": "flow",
+              "label": "Animation speed",
+              "hint": "How fast everything moves",
+              "min": 0,
+              "max": 3,
+              "step": 0.05,
+              "default": 1,
+              "format": "times"
+            }
+          ]
+        }
+      ],
+      "page": "thisisfine.html",
+      "status": "ready",
+      "adaptive": true,
+      "thumb": "url(thumbs/thisisfine.webp?v=304c7262c8) center / cover no-repeat, linear-gradient(170deg,#e8c88f,#ff6a1f,#9a5b33)"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pixel World</title>
+<script src="scene-clock.js"></script>
+<script>
+// A retro top-down RPG map in 16-px tiles: icons stand on stone plazas joined by dirt roads, water and forests
+// fill the rest, and a tiny hero wanders the roads.
+const T = 16;
+const THEME = {
+  defaults: { sigma: 24, water: 50, hero: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const cols = Math.ceil(W / T) + 1, rows = Math.ceil(H / T) + 1, ox = -(((K.ox % T) + T) % T), oy = -(((K.oy % T) + T) % T);
+    const grid = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = ox + i * T + T / 2, y = oy + j * T + T / 2, gx = Math.floor((x + K.ox) / T), gy = Math.floor((y + K.oy) / T);
+      const d = K.dist(x, y), h = K.fbm(gx / 14, gy / 14, 1), tr = K.noise(gx / 4, gy / 4, 2);
+      let tile = 'grass';
+      if (d < P.sigma) tile = 'stone';
+      else if (d < P.sigma + T) tile = 'road';
+      else if (h < P.water / 100 * 0.6) tile = 'water';
+      else if (tr > 0.62) tile = 'tree';
+      grid.push({ i, j, x: ox + i * T, y: oy + j * T, tile, gx, gy });
+    }
+    c.imageSmoothingEnabled = false;
+    for (const g of grid) {
+      const v = K.hash(g.gx, g.gy, 3), x = g.x, y = g.y;
+      if (g.tile === 'water') { c.fillStyle = '#3b6fd1'; c.fillRect(x, y, T, T); c.fillStyle = '#5a8cf0'; if (v > 0.6) c.fillRect(x + 3, y + 5, 6, 2); }
+      else if (g.tile === 'stone') { c.fillStyle = '#9a9aa6'; c.fillRect(x, y, T, T); c.fillStyle = '#7e7e8a'; c.fillRect(x, y + 7, T, 1); c.fillRect(x + (g.gy % 2 ? 4 : 11), y, 1, 7); c.fillRect(x + (g.gy % 2 ? 11 : 4), y + 8, 1, 8); }
+      else if (g.tile === 'road') { c.fillStyle = '#c99b5e'; c.fillRect(x, y, T, T); c.fillStyle = '#b3864c'; if (v > 0.5) c.fillRect(x + 4, y + 9, 2, 2); }
+      else {
+        c.fillStyle = v > 0.5 ? '#5cb85c' : '#55ad55'; c.fillRect(x, y, T, T);
+        c.fillStyle = '#479447'; if (v > 0.7) { c.fillRect(x + 3, y + 4, 1, 2); c.fillRect(x + 10, y + 10, 1, 2); }
+        if (g.tile === 'tree') { c.fillStyle = '#2d6b34'; c.fillRect(x + 2, y + 1, 12, 11); c.fillStyle = '#3f8a46'; c.fillRect(x + 4, y + 2, 6, 5); c.fillStyle = '#6b4226'; c.fillRect(x + 7, y + 12, 3, 4); }
+        else if (v > 0.93) { c.fillStyle = '#ff5d73'; c.fillRect(x + 7, y + 7, 2, 2); }
+      }
+    }
+    // shoreline foam
+    c.fillStyle = '#d6ecff';
+    const at = (i, j) => grid[j * cols + i]?.tile;
+    for (const g of grid) if (g.tile === 'water') { if (at(g.i, g.j - 1) && at(g.i, g.j - 1) !== 'water') c.fillRect(g.x, g.y, T, 2); if (at(g.i - 1, g.j) && at(g.i - 1, g.j) !== 'water') c.fillRect(g.x, g.y, 2, T); }
+    const roads = grid.filter(g => g.tile === 'road');
+    return { grid, cols, roads, hero: roads.length ? { ...roads[0], tx: roads[0].x, ty: roads[0].y, at: roads[0] } : null };
+  },
+  frame(c, K, t, dt) {
+    const { P, state } = K;
+    const h = state.hero; if (!P.hero || !h) return;
+    // walk tile by tile along road tiles, picking a random neighbour at each step
+    const dx = h.tx - h.x, dy = h.ty - h.y, step = 40 * dt;
+    if (Math.abs(dx) + Math.abs(dy) < step) {
+      h.x = h.tx; h.y = h.ty;
+      const nb = state.roads.filter(r => Math.abs(r.i - h.at.i) + Math.abs(r.j - h.at.j) === 1 && r !== h.prev);
+      const nx = nb.length ? nb[Math.floor(K.hash(h.at.i, h.at.j, Math.floor(t)) * nb.length)] : h.prev;
+      if (nx) { h.prev = h.at; h.at = nx; h.tx = nx.x; h.ty = nx.y; }
+    } else { h.x += Math.sign(dx) * Math.min(step, Math.abs(dx)); h.y += Math.sign(dy) * Math.min(step, Math.abs(dy)); }
+    const x = Math.round(h.x), y = Math.round(h.y), f = Math.floor(t * 6) % 2;
+    c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x + 3, y + 13, 10, 3);
+    c.fillStyle = '#3049b8'; c.fillRect(x + 4, y + 7, 8, 6);                         // tunic
+    c.fillStyle = '#f2c79a'; c.fillRect(x + 5, y + 2, 6, 5);                         // face
+    c.fillStyle = '#d6352b'; c.fillRect(x + 4, y + 1, 8, 2);                         // cap
+    c.fillStyle = '#4a2c18'; c.fillRect(x + 4 + f * 4, y + 13, 3, 2);                // feet
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

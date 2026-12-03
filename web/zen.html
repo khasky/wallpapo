@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Japanese Garden</title>
+<script src="scene-clock.js"></script>
+<script>
+// A dry zen garden from above: icons are the stones, raked circles ring them, straight rake lines fill the rest,
+// moss and maples edge the garden, and cherry petals drift across.
+const THEME = {
+  defaults: { sigma: 30, rings: 5, petals: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#e9e1cf'; c.fillRect(0, 0, W, H);
+    const r = K.rng(P.seed * 17 + 4);
+    for (let i = 0; i < W * H / 60; i++) { c.fillStyle = r() > 0.5 ? 'rgba(180,170,150,0.35)' : 'rgba(255,255,250,0.5)'; c.fillRect(r() * W, r() * H, 1.2, 1.2); }
+    const gap = 7, outer = P.sigma + P.rings * gap;
+    // straight rake lines outside the rings
+    c.lineWidth = 1.6;
+    for (let y = 4; y < H; y += gap) {
+      c.beginPath(); let pen = false;
+      for (let x = 0; x <= W; x += 5) { const ok = K.dist(x, y) > outer; if (ok) { pen ? c.lineTo(x, y + Math.sin((x + K.ox) / 200) * 3) : c.moveTo(x, y); pen = true; } else pen = false; }
+      c.strokeStyle = 'rgba(150,135,110,0.55)'; c.stroke();
+    }
+    // concentric rings around icons (drawn as grown outlines; overlapping ones merge into one shape)
+    for (let k = P.rings; k >= 1; k--) {
+      K.blobs(c, P.sigma + k * gap, 0.12, 2); c.fillStyle = '#e9e1cf'; c.fill();
+      K.blobs(c, P.sigma + k * gap - 1.6, 0.12, 2); c.fillStyle = k % 1 === 0 ? '#ddd3bd' : '#e9e1cf'; c.fill();
+      K.blobs(c, P.sigma + k * gap - 3.2, 0.12, 2); c.fillStyle = '#ebe4d3'; c.fill();
+    }
+    // moss cushion right under each stone (icon)
+    K.blobs(c, P.sigma * 0.5, 0.5, 6); c.fillStyle = '#7f9a4a'; c.fill();
+    K.blobs(c, P.sigma * 0.5 - 4, 0.5, 6); c.fillStyle = '#93ad57'; c.fill();
+    // maples and moss patches along the open sand
+    for (const p of K.scatter(8, outer + 30, 5, 20, 160)) {
+      const s = 26 + p.r * 16;
+      c.fillStyle = 'rgba(80,70,50,0.25)'; c.beginPath(); c.arc(p.x + 8, p.y + 10, s, 0, 7); c.fill();
+      for (let k = 0; k < 9; k++) { const a = k * 2.4, d = Math.sqrt(k / 9) * s * 0.7; c.fillStyle = k % 2 ? '#c4312b' : '#d9503a'; c.beginPath(); c.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, s * 0.42, 0, 7); c.fill(); }
+    }
+    // a small red bridge over a stream of pebbles
+    const b = K.scatter(1, outer + 40, 9, 80)[0];
+    if (b) {
+      c.fillStyle = '#9fb7c4'; c.beginPath(); c.ellipse(b.x, b.y, 70, 16, 0.2, 0, 7); c.fill();
+      c.save(); c.translate(b.x, b.y); c.rotate(0.2 + Math.PI / 2);
+      c.fillStyle = '#b8322a'; c.fillRect(-9, -30, 18, 60); c.fillStyle = '#8e2620'; for (let y = -28; y < 30; y += 6) c.fillRect(-9, y, 18, 1.5);
+      c.restore();
+    }
+    return {};
+  },
+  frame(c, K, t) {
+    const { W, H, P } = K;
+    const n = Math.round(30 * P.petals);
+    for (let i = 0; i < n; i++) {
+      const x = ((K.hash(i, 1) * W + t * (18 + K.hash(i, 2) * 14)) % (W + 30)) - 15, y = ((K.hash(i, 3) * H + t * (9 + K.hash(i, 4) * 8)) % (H + 30)) - 15;
+      c.save(); c.translate(x, y); c.rotate(t * (0.8 + K.hash(i, 5)) + i); c.scale(1, 0.4 + 0.6 * Math.abs(Math.sin(t * 1.6 + i)));
+      c.fillStyle = i % 3 ? '#f6c6d4' : '#f9dbe4'; c.beginPath(); c.ellipse(0, 0, 5, 3.2, 0, 0, 7); c.fill();
+      c.restore();
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

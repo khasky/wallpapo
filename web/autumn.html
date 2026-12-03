@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Autumn Park</title>
+<script src="scene-clock.js"></script>
+<script>
+// A park in October from above: gravel paths open around the icons, maple canopies glow orange and leaves drift down.
+const LEAF = ['#e3542b', '#f08a24', '#f6b733', '#c23b22', '#d9682a'];
+const THEME = {
+  defaults: { sigma: 40, trees: 22, leaves: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#7d8c3c'; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) {
+      const n = K.fbm((x + K.ox) / 160, (y + K.oy) / 160, 1);
+      c.fillStyle = n > 0.5 ? `rgba(190,170,70,${(n - 0.5) * 0.7})` : `rgba(40,70,30,${(0.5 - n) * 0.6})`;
+      c.fillRect(x, y, 8, 8);
+    }
+    // fallen leaves carpet on the lawn
+    const r = K.rng(P.seed * 13 + 2);
+    for (let i = 0; i < W * H / 900; i++) {
+      const x = r() * W, y = r() * H; if (K.dist(x, y) < P.sigma) continue;
+      c.fillStyle = LEAF[Math.floor(r() * LEAF.length)]; c.globalAlpha = 0.55;
+      c.beginPath(); c.ellipse(x, y, 3, 1.6, r() * 3, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    // gravel paths: edge, fill, speckle
+    K.blobs(c, P.sigma + 4, 0.35, 5); c.fillStyle = '#8b7355'; c.fill();
+    K.blobs(c, P.sigma, 0.35, 5); c.fillStyle = '#d8c3a0'; c.fill();
+    c.save(); K.blobs(c, P.sigma, 0.35, 5); c.clip();
+    for (let i = 0; i < W * H / 120; i++) { const x = r() * W, y = r() * H; if (K.dist(x, y) > P.sigma + 4) continue; c.fillStyle = r() > 0.5 ? '#b9a27d' : '#efe1c6'; c.fillRect(x, y, 1.5, 1.5); }
+    c.restore();
+    // maple canopies with shadows
+    const trees = K.scatter(P.trees, P.sigma + 34, 6, 10);
+    for (const p of trees) { const s = 22 + p.r * 18; c.fillStyle = 'rgba(30,40,15,0.35)'; c.beginPath(); c.arc(p.x + s * 0.35, p.y + s * 0.4, s, 0, 7); c.fill(); }
+    for (const p of trees) {
+      const s = 22 + p.r * 18, col = LEAF[p.i % LEAF.length];
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * 6.28 + p.r, d = k ? s * 0.5 : 0;
+        c.fillStyle = k ? col : K.shade(col, -0.15);
+        c.beginPath(); c.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, s * (k ? 0.55 : 0.6), 0, 7); c.fill();
+      }
+      c.fillStyle = 'rgba(255,230,150,0.35)'; c.beginPath(); c.arc(p.x - s * 0.3, p.y - s * 0.3, s * 0.35, 0, 7); c.fill();
+    }
+    return { trees };
+  },
+  frame(c, K, t) {
+    const { W, H, P } = K;
+    const n = Math.round(45 * P.leaves);
+    for (let i = 0; i < n; i++) {
+      const sp = 18 + K.hash(i, 1) * 22, x0 = K.hash(i, 2) * W;
+      const y = ((K.hash(i, 3) * H + t * sp) % (H + 40)) - 20;
+      const x = x0 + 30 * Math.sin(t * 0.8 + i) + t * 6 % W;
+      c.save(); c.translate(x % W, y); c.rotate(t * (1 + K.hash(i, 4)) + i); c.scale(1.6, 1.6 * Math.abs(Math.sin(t * 2 + i)) * 0.7 + 0.3);
+      c.fillStyle = LEAF[i % LEAF.length];
+      c.beginPath(); c.moveTo(0, -6); c.quadraticCurveTo(5, 0, 0, 6); c.quadraticCurveTo(-5, 0, 0, -6); c.fill();
+      c.restore();
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

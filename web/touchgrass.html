@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Touch Grass</title>
+<script src="scene-clock.js"></script>
+<script>
+// Grey concrete everywhere, except around your icons, where grass has cracked through. The longer an icon stays
+// put, the lusher its patch grows. Now and then a gentle reminder floats by.
+const THEME = {
+  defaults: { sigma: 44, growth: 1, reminders: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#9b9a97'; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) { const n = K.noise((x + K.ox) / 9, (y + K.oy) / 9, 1); c.fillStyle = `rgba(${n > 0.5 ? '255,255,255' : '0,0,0'},${Math.abs(n - 0.5) * 0.12})`; c.fillRect(x, y, 6, 6); }
+    // expansion joints of concrete slabs
+    c.fillStyle = 'rgba(60,60,60,0.35)';
+    const s = 160, ox = -(((K.ox % s) + s) % s), oy = -(((K.oy % s) + s) % s);
+    for (let x = ox; x < W; x += s) c.fillRect(x, 0, 2, H);
+    for (let y = oy; y < H; y += s) c.fillRect(0, y, W, 2);
+    // cracks radiating from each patch
+    c.strokeStyle = 'rgba(50,50,50,0.5)'; c.lineWidth = 1.2;
+    const r = K.rng(P.seed * 3 + 1);
+    for (const ic of K.icons) for (let k = 0; k < 3; k++) {
+      let a = r() * 6.28, x = ic.x + ic.w / 2 + Math.cos(a) * (ic.w / 2 + P.sigma), y = ic.y + ic.h / 2 + Math.sin(a) * (ic.h / 2 + P.sigma);
+      c.beginPath(); c.moveTo(x, y);
+      for (let i = 0; i < 6; i++) { a += (r() - 0.5) * 1.2; x += Math.cos(a) * 12; y += Math.sin(a) * 12; c.lineTo(x, y); }
+      c.stroke();
+    }
+    // the soil and lawn
+    K.blobs(c, P.sigma + 3, 0.7, 2); c.fillStyle = '#5b4632'; c.fill();
+    K.blobs(c, P.sigma, 0.7, 2); c.fillStyle = '#4f9a3a'; c.fill();
+    K.blobs(c, P.sigma * 0.6, 0.7, 2); c.fillStyle = '#5fb046'; c.fill();
+    // a lonely dandelion here and there
+    for (const p of K.scatter(12, P.sigma + 6, 5)) { if (K.dist(p.x, p.y) > P.sigma + 30) continue; c.fillStyle = '#ffd93b'; c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); }
+    // blade positions inside the patches
+    const blades = [];
+    for (let i = 0; i < W * H / 90 && blades.length < 5000; i++) { const x = r() * W, y = r() * H, d = K.dist(x, y); if (d < P.sigma - 2) blades.push({ x, y, h: 5 + r() * 7, ph: r() * 6, edge: 1 - d / P.sigma }); }
+    return { blades, born: performance.now() };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    // patches grow lusher for the first ten minutes after the layout settles
+    const age = Math.min(1, (performance.now() - state.born) / 600000), grow = (0.5 + 0.5 * age) * P.growth;
+    c.lineWidth = 1.4; c.lineCap = 'round';
+    for (const b of state.blades) {
+      const h = b.h * grow * (0.6 + 0.4 * (1 - b.edge)), sway = Math.sin(t * 1.5 + b.ph + b.x / 60) * 2.5;
+      c.strokeStyle = b.ph > 3 ? '#79c95a' : '#3f8a2e';
+      c.beginPath(); c.moveTo(b.x, b.y); c.quadraticCurveTo(b.x + sway * 0.4, b.y - h * 0.6, b.x + sway, b.y - h); c.stroke();
+    }
+    if (!P.reminders) return;
+    const MSG = ['go outside', 'touch grass', 'drink water', 'stretch', 'look at a tree'];
+    const k = Math.floor(t / 14), u = (t % 14) / 14;
+    if (u < 0.5) {
+      const x = K.hash(k, 1, 7) * (W - 200) + 40, y = K.hash(k, 2, 7) * (H - 120) + 40;
+      if (K.dist(x + 50, y) > 30) {
+        c.globalAlpha = Math.sin(u / 0.5 * Math.PI) * 0.75; c.fillStyle = '#ffffff'; c.font = '600 18px "Segoe UI", system-ui, sans-serif';
+        c.fillText(MSG[k % MSG.length], x, y - u * 20); c.globalAlpha = 1;
+      }
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

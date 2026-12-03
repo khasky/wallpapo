@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Northern Lights</title>
+<script src="scene-clock.js"></script>
+<script>
+// Polar night over a dark sea: icons rest on ice floes, aurora curtains ripple across the sky and light the ice.
+const THEME = {
+  defaults: { sigma: 34, aurora: 1, stars: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#04101f'); g.addColorStop(0.6, '#0a2236'); g.addColorStop(1, '#0d2c3d');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // faint swell lines on the dark water
+    c.strokeStyle = 'rgba(120,190,210,0.06)'; c.lineWidth = 1;
+    for (let y = 6; y < H; y += 14) {
+      c.beginPath();
+      for (let x = 0; x <= W; x += 24) c.lineTo(x, y + 4 * Math.sin((x + K.ox) / 90 + y));
+      c.stroke();
+    }
+    // ice floes around icons: shadow, rim, body, crack lines
+    c.save(); c.translate(3, 4); K.blobs(c, P.sigma, 0.45, 3); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fill(); c.restore();
+    K.blobs(c, P.sigma + 3, 0.45, 3); c.fillStyle = '#8fc3d6'; c.fill();
+    K.blobs(c, P.sigma, 0.45, 3); c.fillStyle = '#dff3f8'; c.fill();
+    c.save(); K.blobs(c, P.sigma, 0.45, 3); c.clip();
+    c.strokeStyle = 'rgba(120,170,195,0.45)'; c.lineWidth = 1.2;
+    const r = K.rng(P.seed * 7 + 1);
+    for (const ic of K.icons) for (let i = 0; i < 2; i++) {
+      let x = ic.x + r() * ic.w, y = ic.y + ic.h + P.sigma * 0.5; c.beginPath(); c.moveTo(x, y);
+      for (let s = 0; s < 4; s++) { x += (r() - 0.5) * 30; y += (r() - 0.3) * 14; c.lineTo(x, y); }
+      c.stroke();
+    }
+    c.restore();
+    // small loose ice pieces in open water
+    for (const p of K.scatter(18, P.sigma + 30, 4)) {
+      const s = 3 + p.r * 7, n = 5 + (p.i % 3); c.fillStyle = p.r > 0.5 ? '#c9e6ef' : '#a9d2e0';
+      c.beginPath();
+      for (let j = 0; j < n; j++) { const a = j / n * 6.28 + p.r * 4, rr = s * (0.7 + 0.5 * K.hash(p.i, j, 2)); c.lineTo(p.x + Math.cos(a) * rr * 1.3, p.y + Math.sin(a) * rr); }
+      c.fill();
+    }
+    return { stars: K.scatter(Math.round(160 * P.stars), 6, 9) };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    for (const s of state.stars) {
+      const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * (1 + s.r * 2) + s.i));
+      c.fillStyle = `rgba(230,245,255,${a * 0.8})`; c.fillRect(s.x, s.y, 1.6, 1.6);
+    }
+    if (!P.aurora) return;
+    // curtains are drawn as 1-px columns into a canvas 1/8 the size, then stretched: soft, seamless and cheap
+    const q = 8, lw = Math.ceil(W / q), lh = Math.ceil(H / q);
+    if (!state.low || state.low.width !== lw) { state.low = document.createElement('canvas'); state.low.width = lw; state.low.height = lh; }
+    const l = state.low.getContext('2d'); l.clearRect(0, 0, lw, lh); l.globalCompositeOperation = 'lighter';
+    const bands = [['80,255,170', 0.22, 0], ['90,200,255', 0.15, 2.1], ['200,120,255', 0.1, 4.2]];
+    for (const [rgb, top, k] of bands) for (let i = 0; i < lw; i++) {
+      const wx = i * q + K.ox, y0 = (H * top + 60 * Math.sin(wx / 260 + t * 0.25 + k) + 30 * Math.sin(wx / 97 - t * 0.4)) / q;
+      const h = (150 + 110 * K.noise(wx / 180 + t * 0.15, k, 5)) / q;
+      const a = (0.18 + 0.42 * K.noise(wx / 40 - t * 0.5, k + 9, 6) ** 2) * P.aurora;
+      const g = l.createLinearGradient(0, y0, 0, y0 + h);
+      g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.25, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      l.fillStyle = g; l.fillRect(i, y0, 1, h);
+    }
+    c.save(); c.globalCompositeOperation = 'lighter'; c.imageSmoothingQuality = 'high';
+    c.drawImage(state.low, 0, 0, lw * q, lh * q);
+    // the ice catches a faint green glow
+    c.globalAlpha = 0.06 + 0.04 * Math.sin(t * 0.5); K.blobs(c, P.sigma, 0.45, 3); c.fillStyle = '#5dffb0'; c.fill();
+    c.restore();
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

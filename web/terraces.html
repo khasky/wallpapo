@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rice Terraces</title>
+<script src="scene-clock.js"></script>
+<script>
+// Flooded rice terraces from above: contour steps of water and green rice, flattened into a level paddy around each
+// icon. The sky's clouds drift across the water's surface.
+const THEME = {
+  defaults: { sigma: 40, steps: 9, clouds: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const q = 4, w = Math.ceil(W / q), h = Math.ceil(H / q);
+    const img = new ImageData(w, h), d = img.data;
+    const levels = P.steps;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const x = i * q, y = j * q, wx = x + K.ox, wy = y + K.oy;
+      let v = K.fbm(wx / 520, wy / 380, 1) * 0.8 + 0.2 * K.noise(wx / 120, wy / 120, 2);
+      const dd = K.dist(x, y);
+      if (dd < P.sigma) v = (Math.floor(v * levels) + 0.5) / levels;              // a level paddy under each icon
+      const f = v * levels, band = Math.floor(f), frac = f - band;
+      const ridge = frac < 0.07 || (dd < P.sigma + 3 && dd > P.sigma - 1);
+      const wet = (band + Math.floor(K.hash(band, 0, 3) * 2)) % 2 === 0 || dd < P.sigma;
+      let r, g, b;
+      if (ridge) { r = 64; g = 92; b = 40; }
+      else if (wet) { const s = 0.85 + 0.15 * Math.sin(band * 1.7); r = 120 * s; g = 182 * s; b = 190 * s; }
+      else { const s = (0.85 + 0.2 * K.noise(wx / 18, wy / 18, 4)) * (j % 2 ? 0.9 : 1); r = 118 * s; g = 168 * s; b = 62 * s; }
+      const k = (j * w + i) * 4; d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255;
+    }
+    const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; tmp.getContext('2d').putImageData(img, 0, 0);
+    c.imageSmoothingEnabled = true; c.drawImage(tmp, 0, 0, w * q, h * q);
+    // water mask for the reflections
+    const mask = document.createElement('canvas'); mask.width = w; mask.height = h;
+    const mc = mask.getContext('2d'), mi = mc.createImageData(w, h);
+    for (let k = 0; k < d.length; k += 4) { const isWater = d[k + 2] > d[k + 1] * 0.9; mi.data[k] = mi.data[k + 1] = mi.data[k + 2] = 255; mi.data[k + 3] = isWater ? 255 : 0; }
+    mc.putImageData(mi, 0, 0);
+    // a farmer's hut and straw hats on the ridges
+    for (const p of K.scatter(4, P.sigma + 60, 5, 40, 200)) {
+      c.fillStyle = 'rgba(40,50,20,0.3)'; c.beginPath(); c.arc(p.x + 6, p.y + 7, 18, 0, 7); c.fill();
+      c.fillStyle = '#c9a25a'; c.beginPath(); c.arc(p.x, p.y, 18, 0, 7); c.fill();
+      c.strokeStyle = '#9a7634'; c.lineWidth = 1.4; for (let a = 0; a < 6.28; a += 0.5) { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + Math.cos(a) * 18, p.y + Math.sin(a) * 18); c.stroke(); }
+    }
+    return { mask, q };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    if (!P.clouds) return;
+    if (!state.sky) { state.sky = document.createElement('canvas'); state.sky.width = state.mask.width; state.sky.height = state.mask.height; }
+    const s = state.sky.getContext('2d'), w = state.sky.width, h = state.sky.height;
+    s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, w, h);
+    for (let i = 0; i < 7; i++) {
+      const x = ((K.hash(i, 1) * (w + 120) + t * 3) % (w + 120)) - 60, y = K.hash(i, 2) * h, r = 18 + K.hash(i, 3) * 24;
+      const g = s.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      s.fillStyle = g; s.beginPath(); s.ellipse(x, y, r * 1.6, r, 0, 0, 7); s.fill();
+    }
+    s.globalCompositeOperation = 'destination-in'; s.drawImage(state.mask, 0, 0);
+    c.drawImage(state.sky, 0, 0, w * state.q, h * state.q);
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

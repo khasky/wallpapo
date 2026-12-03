@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Winter Village</title>
+<script src="scene-clock.js"></script>
+<script>
+// A snowy village from above: paths are trodden around the icons, cottages and pines fill the open snow,
+// chimney smoke curls up and snow keeps falling. At night the windows glow.
+const THEME = {
+  defaults: { sigma: 38, houses: 10, night: 0, snow: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    c.fillStyle = '#eef4fa'; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 10) for (let x = 0; x < W; x += 10) {
+      const n = K.fbm((x + K.ox) / 200, (y + K.oy) / 200, 1);
+      c.fillStyle = `rgba(150,180,215,${Math.max(0, n - 0.45) * 0.45})`; c.fillRect(x, y, 10, 10);
+    }
+    // trodden paths with footprints
+    K.blobs(c, P.sigma, 0.3, 4); c.fillStyle = '#c9d6e4'; c.fill();
+    K.blobs(c, P.sigma - 6, 0.3, 4); c.fillStyle = '#d7e1ec'; c.fill();
+    const r = K.rng(P.seed * 5 + 3);
+    c.fillStyle = 'rgba(120,145,175,0.45)';
+    for (const ic of K.icons) for (let i = 0; i < 10; i++) {
+      const a = r() * 6.28, d = Math.max(ic.w, ic.h) / 2 + P.sigma * 0.5, x = ic.x + ic.w / 2 + Math.cos(a) * d, y = ic.y + ic.h / 2 + Math.sin(a) * d;
+      c.beginPath(); c.ellipse(x, y, 1.6, 2.6, a, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 4, y + 3, 1.6, 2.6, a, 0, 7); c.fill();
+    }
+    // cottages first (spaced apart), then pines in the remaining snow
+    const houses = K.scatter(P.houses, P.sigma + 40, 8, 30, 90);
+    for (const p of K.scatter(30, P.sigma + 18, 7, 8, 26, houses.map(h => ({ x: h.x, y: h.y, gap: 0 })))) {
+      if (houses.some(h => Math.hypot(h.x - p.x, h.y - p.y) < 50)) continue;
+      const s = 10 + p.r * 10;
+      c.fillStyle = 'rgba(70,90,120,0.25)'; c.beginPath(); c.arc(p.x + s * 0.4, p.y + s * 0.45, s, 0, 7); c.fill();
+      for (let k = 3; k >= 1; k--) {
+        c.fillStyle = k === 3 ? '#245a3e' : k === 2 ? '#2f6e4b' : '#3e8459';
+        c.beginPath();
+        for (let j = 0; j < 16; j++) { const a = j / 16 * 6.28, rr = s * k / 3 * (j % 2 ? 0.7 : 1); c.lineTo(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr); }
+        c.fill();
+      }
+      c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(p.x - s * 0.25, p.y - s * 0.25, s * 0.3, 0, 7); c.fill();
+    }
+    const ROOF = ['#b5452f', '#8e3b2a', '#4f6d8f', '#6d4c8a'];
+    for (const p of houses) {
+      const w = 40 + p.r * 18, h = 30 + p.r * 8, rot = (p.i % 2) * Math.PI / 2, col = ROOF[p.i % ROOF.length];
+      c.save(); c.translate(p.x, p.y); c.rotate(rot);
+      c.fillStyle = 'rgba(60,80,110,0.32)'; c.fillRect(-w / 2 + 7, -h / 2 + 8, w, h);            // shadow
+      c.fillStyle = '#6b4a34'; c.fillRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4);                   // eaves
+      c.fillStyle = col; c.fillRect(-w / 2, -h / 2, w, h / 2);                                       // sunlit roof half
+      c.fillStyle = K.shade(col, -0.3); c.fillRect(-w / 2, 0, w, h / 2);                             // shaded roof half
+      c.fillStyle = '#f7fbff';                                                                      // snow caps
+      for (let j = 0; j < 5; j++) { const sx = -w / 2 + (j + 0.5) * w / 5; c.beginPath(); c.ellipse(sx, -h * 0.18, w / 9, h * 0.2, 0, 0, 7); c.fill(); }
+      c.fillStyle = '#dde7f2'; c.fillRect(-w / 2, -1.5, w, 3);                                      // ridge
+      c.fillStyle = '#5b3a2c'; c.fillRect(w * 0.2, -h * 0.4, 7, 7); c.fillStyle = '#f7fbff'; c.fillRect(w * 0.2, -h * 0.4, 7, 2);
+      c.restore();
+      p.cx = p.x + (rot ? h * 0.37 : w * 0.2 + 3.5); p.cy = p.y + (rot ? w * 0.2 + 3.5 : -h * 0.37);
+    }
+    if (P.night) {
+      c.fillStyle = 'rgba(10,20,60,0.62)'; c.fillRect(0, 0, W, H);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (const p of houses) {
+        const g = c.createRadialGradient(p.x, p.y, 2, p.x, p.y, 46); g.addColorStop(0, 'rgba(255,190,90,0.55)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 46, 0, 7); c.fill();
+      }
+      c.restore();
+    }
+    return { houses };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    for (const p of state.houses) for (let k = 0; k < 6; k++) {
+      const u = ((t * 0.18 + k / 6 + p.r) % 1);
+      const x = p.cx + u * 26 + 4 * Math.sin(t + k), y = p.cy - u * 34;
+      c.fillStyle = `rgba(${P.night ? '170,180,200' : '235,240,245'},${0.55 * (1 - u)})`;
+      c.beginPath(); c.arc(x, y, 3 + u * 9, 0, 7); c.fill();
+    }
+    const n = Math.round(140 * P.snow);
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let i = 0; i < n; i++) {
+      const sp = 20 + K.hash(i, 1) * 30, s = 1 + K.hash(i, 5) * 2;
+      const y = ((K.hash(i, 3) * H + t * sp) % (H + 10)) - 5, x = (K.hash(i, 2) * W + 20 * Math.sin(t * 0.7 + i)) % W;
+      c.beginPath(); c.arc(x, y, s, 0, 7); c.fill();
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vaporwave Mall</title>
+<script src="scene-clock.js"></script>
+<script>
+// A pink-and-teal vaporwave dream: a striped sunset, a neon grid racing to the horizon, palms and marble busts.
+// Icons stand on marble plinths, and full-width text drifts across.
+const THEME = {
+  defaults: { sigma: 26, grid: 1, text: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const hz = H * 0.48;
+    const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#2b1055'); g.addColorStop(0.6, '#d53a9d'); g.addColorStop(1, '#ff9a8b');
+    c.fillStyle = g; c.fillRect(0, 0, W, hz);
+    c.fillStyle = '#1a0b3b'; c.fillRect(0, hz, W, H - hz);
+    // striped sun
+    const sx = W / 2, sr = Math.min(W, H) * 0.2;
+    const sg = c.createLinearGradient(0, hz - sr * 1.6, 0, hz); sg.addColorStop(0, '#ffe66d'); sg.addColorStop(1, '#ff4f9a');
+    c.save(); c.beginPath(); c.arc(sx, hz - sr * 0.4, sr, 0, 7); c.clip(); c.fillStyle = sg; c.fillRect(sx - sr, hz - sr * 1.6, sr * 2, sr * 2);
+    c.fillStyle = '#d53a9d'; for (let i = 0; i < 6; i++) { const y = hz - sr * 0.6 + i * i * 2.4 + i * 6; c.fillRect(sx - sr, y, sr * 2, 2 + i * 1.3); } c.restore();
+    // palm silhouettes
+    const palm = (x, s, flip) => {
+      c.fillStyle = '#16072e'; c.strokeStyle = '#16072e'; c.lineWidth = s * 0.06;
+      c.beginPath(); c.moveTo(x, hz); c.quadraticCurveTo(x + flip * s * 0.15, hz - s * 0.5, x + flip * s * 0.05, hz - s); c.stroke();
+      for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.55; c.beginPath(); c.moveTo(x + flip * s * 0.05, hz - s); c.quadraticCurveTo(x + Math.cos(a) * s * 0.35, hz - s + Math.sin(a) * s * 0.2 - 10, x + Math.cos(a) * s * 0.5, hz - s + 20 + Math.abs(Math.cos(a)) * 30); c.lineWidth = s * 0.03; c.stroke(); }
+    };
+    palm(W * 0.12, H * 0.32, 1); palm(W * 0.86, H * 0.28, -1); palm(W * 0.93, H * 0.2, 1);
+    // marble plinths under icons
+    c.save(); c.translate(6, 8); K.blobs(c, P.sigma, 0, 1); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fill(); c.restore();
+    K.blobs(c, P.sigma, 0, 1); c.fillStyle = '#e9e4f2'; c.fill();
+    c.save(); K.blobs(c, P.sigma, 0, 1); c.clip();
+    c.strokeStyle = 'rgba(140,130,170,0.5)'; c.lineWidth = 1;
+    const r = K.rng(P.seed * 13 + 2);
+    for (let i = 0; i < W * H / 9000; i++) { let x = r() * W, y = r() * H; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (r() - 0.3) * 30; y += (r() - 0.5) * 20; c.lineTo(x, y); } c.stroke(); }
+    c.restore();
+    // a classical bust in an open spot
+    const b = K.scatter(1, P.sigma + 70, 3, 80)[0];
+    if (b) {
+      c.fillStyle = '#d9d2e6'; c.fillRect(b.x - 24, b.y + 20, 48, 14); c.beginPath(); c.ellipse(b.x, b.y + 14, 26, 12, 0, Math.PI, 0); c.fill();
+      c.beginPath(); c.ellipse(b.x, b.y - 10, 15, 19, 0, 0, 7); c.fill(); c.fillStyle = '#b9b0cc'; c.beginPath(); c.ellipse(b.x - 7, b.y - 18, 9, 6, 0.4, 0, 7); c.fill();
+      c.fillStyle = '#6ef3ff'; c.fillRect(b.x - 12, b.y - 12, 24, 5);
+    }
+    return { hz };
+  },
+  frame(c, K, t) {
+    const { W, H, P, state } = K;
+    const hz = state.hz;
+    if (P.grid) {
+      c.save(); c.beginPath(); c.rect(0, hz, W, H - hz); c.clip();
+      c.strokeStyle = 'rgba(255,79,216,0.8)'; c.lineWidth = 1.5;
+      const u = (t * 0.35) % 1;
+      for (let i = 0; i < 18; i++) { const z = (i + u) / 18, y = hz + (H - hz) * z * z; c.globalAlpha = z; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      c.globalAlpha = 1; c.strokeStyle = 'rgba(110,243,255,0.6)';
+      for (let i = -20; i <= 20; i++) { c.beginPath(); c.moveTo(W / 2 + i * 12, hz); c.lineTo(W / 2 + i * W * 0.12, H); c.stroke(); }
+      c.restore();
+      // icons stay on solid plinths above the grid
+      K.blobs(c, P.sigma, 0, 1); c.fillStyle = '#e9e4f2'; c.fill();
+    }
+    if (P.text) {
+      c.font = `700 ${Math.round(H * 0.07)}px "Segoe UI", system-ui, sans-serif`; c.fillStyle = 'rgba(255,255,255,0.14)';
+      const s = 'Ａ Ｅ Ｓ Ｔ Ｈ Ｅ Ｔ Ｉ Ｃ    ウェーブ    ', w = c.measureText(s).width, x = -((t * 25) % w);
+      for (let k = 0; k < 3; k++) c.fillText(s, x + k * w, H * 0.3);
+    }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>

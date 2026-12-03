@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Brainrot Aquarium</title>
+<script src="scene-clock.js"></script>
+<script>
+// A murky green aquarium full of goofy meme fish that crowd around your icons (coral houses) and blurt slang.
+const SLANG = ['fr', 'no cap', 'ratio', 'mid', 'bussin', 'skibidi', 'gyat', 'rizz', 'aura +1000', 'delulu', 'sigma', 'NPC', '💀', 'its giving', 'ohio'];
+const FISH = ['#ff8a3d', '#ffd84d', '#7cf0b0', '#ff6fb5', '#8ec5ff', '#c59bff'];
+const THEME = {
+  defaults: { sigma: 34, fish: 16, chatter: 1 },
+  build(c, K) {
+    const { W, H, P } = K;
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f7d6d'); g.addColorStop(1, '#174a43');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // gravel floor
+    const r = K.rng(P.seed * 3 + 5);
+    for (let i = 0; i < W * 0.9; i++) { const x = r() * W, y = H - r() * 60; c.fillStyle = FISH[i % FISH.length]; c.globalAlpha = 0.6; c.beginPath(); c.arc(x, y, 2 + r() * 3, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    // plastic plants
+    for (const p of K.scatter(14, P.sigma + 20, 4, 10, 60)) {
+      c.strokeStyle = p.i % 2 ? '#3ad66b' : '#1fa35a'; c.lineWidth = 4; c.lineCap = 'round';
+      for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(p.x, p.y + 30); c.quadraticCurveTo(p.x + (k - 1.5) * 14, p.y, p.x + (k - 1.5) * 8, p.y - 20 - p.r * 20); c.stroke(); }
+    }
+    // icons sit on pink coral-house plaques
+    c.save(); c.translate(3, 5); K.blobs(c, P.sigma, 0.5, 2); c.fillStyle = 'rgba(0,30,25,0.35)'; c.fill(); c.restore();
+    K.blobs(c, P.sigma, 0.5, 2); c.fillStyle = '#ff9fb8'; c.fill();
+    K.blobs(c, P.sigma - 6, 0.5, 2); c.fillStyle = '#ffc2d1'; c.fill();
+    const fr = K.rng(P.seed * 17 + 1), fish = [];
+    for (let i = 0; i < P.fish; i++) fish.push({ x: fr() * W, y: fr() * H, a: fr() * 6.28, v: 30 + fr() * 40, s: 0.8 + fr() * 0.8, col: FISH[i % FISH.length], home: K.icons.length ? K.icons[i % K.icons.length] : null, say: '', sayT: 0, eye: fr() });
+    return { fish };
+  },
+  frame(c, K, t, dt) {
+    const { W, H, P, state } = K;
+    for (const f of state.fish) {
+      // swim loosely toward the home icon, bounce off its plaque
+      const tx = f.home ? f.home.x + f.home.w / 2 : W / 2, ty = f.home ? f.home.y + f.home.h / 2 : H / 2;
+      const want = Math.atan2(ty - f.y, tx - f.x), near = K.dist(f.x + Math.cos(f.a) * 25, f.y + Math.sin(f.a) * 25) < P.sigma + 10;
+      let da = ((want - f.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      f.a += near ? 2.6 * dt : da * 0.5 * dt + (K.noise(t * 0.4, f.eye * 9, 2) - 0.5) * 2 * dt;
+      f.x = Math.min(W - 5, Math.max(5, f.x + Math.cos(f.a) * f.v * dt)); f.y = Math.min(H - 5, Math.max(5, f.y + Math.sin(f.a) * f.v * dt));
+      const flip = Math.cos(f.a) < 0 ? -1 : 1, wag = Math.sin(t * 9 + f.eye * 20) * 4;
+      c.save(); c.translate(f.x, f.y); c.scale(flip * f.s, f.s);
+      c.fillStyle = f.col; c.beginPath(); c.ellipse(0, 0, 16, 11, 0, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-13, 0); c.lineTo(-26, -9 + wag); c.lineTo(-26, 9 + wag); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(7, -3, 6, 0, 7); c.fill();                       // big derpy eye
+      c.fillStyle = '#111'; c.beginPath(); c.arc(8 + Math.sin(t * 2 + f.eye * 9) * 2, -3, 2.6, 0, 7); c.fill();
+      c.strokeStyle = '#111'; c.lineWidth = 1.5; c.beginPath(); c.arc(12, 4, 3, 0.2, 2.6); c.stroke();  // grin
+      c.restore();
+      if (P.chatter) {
+        if (f.sayT <= 0 && K.hash(f.eye * 1000, Math.floor(t * 0.5), 3) > 0.985) { f.say = SLANG[Math.floor(K.hash(f.eye * 77, Math.floor(t), 4) * SLANG.length)]; f.sayT = 2.5; }
+        if (f.sayT > 0) {
+          f.sayT -= dt;
+          c.font = '700 13px "Segoe UI", "Segoe UI Emoji", system-ui, sans-serif'; const w = c.measureText(f.say).width + 14;
+          c.globalAlpha = Math.min(1, f.sayT); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(f.x - w / 2, f.y - 42, w, 22, 11); c.fill();
+          c.fillStyle = '#111'; c.fillText(f.say, f.x - w / 2 + 7, f.y - 26); c.globalAlpha = 1;
+        }
+      }
+    }
+    // bubbles from the gravel
+    c.strokeStyle = 'rgba(220,255,245,0.5)'; c.lineWidth = 1.2;
+    for (let i = 0; i < 20; i++) { const u = (t * 0.12 + K.hash(i, 1)) % 1, x = K.hash(i, 2) * W + Math.sin(t * 2 + i) * 4; c.beginPath(); c.arc(x, H - u * H, 2 + K.hash(i, 3) * 4, 0, 7); c.stroke(); }
+  },
+};
+</script>
+<script src="scene-kit.js"></script>
+<script src="share.js"></script>
