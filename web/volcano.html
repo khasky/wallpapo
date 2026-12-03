@@ -9,26 +9,25 @@ const THEME = {
   defaults: { sigma: 44, lava: 1, embers: 1 },
   build(c, K) {
     const { W, H, P } = K;
-    const q = 3, w = Math.ceil(W / q), h = Math.ceil(H / q);
-    const img = new ImageData(w, h), d = img.data, glow = new ImageData(w, h), gd = glow.data;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = i * q, y = j * q, wx = x + K.ox, wy = y + K.oy, dd = K.dist(x, y);
-      const rock = K.fbm(wx / 60, wy / 60, 1);
-      let r = 38 + rock * 30, g = 34 + rock * 26, b = 36 + rock * 26;
-      // ridged noise makes the river network; it fades out near icons
-      const n = Math.abs(K.fbm(wx / 340, wy / 260, 2) - 0.5);
-      const reach = Math.min(1, Math.max(0, (dd - P.sigma) / 60));
-      const width = 0.035 * P.lava * reach;
-      const k = (j * w + i) * 4;
-      if (n < width) {
-        const hot = 1 - n / width;
+    const rock = K.grid(3, (x, y) => K.fbm((x + K.ox) / 60, (y + K.oy) / 60, 1));
+    const ridge = K.grid(4, (x, y) => Math.abs(K.fbm((x + K.ox) / 340, (y + K.oy) / 260, 2) - 0.5));   // the river network
+    const width = (x, y) => 0.035 * P.lava * Math.min(1, Math.max(0, (K.distf(x, y) - P.sigma) / 60));  // fades out near icons
+    K.paint(c, (x, y, o) => {
+      const rk = rock(x, y), n = ridge(x, y), wd = width(x, y);
+      let r = 38 + rk * 30, g = 34 + rk * 26, b = 36 + rk * 26;
+      if (n < wd) {
+        const hot = 1 - n / wd;
         r = 255; g = 90 + 150 * hot * hot; b = 20 + 60 * hot * hot * hot;
-        gd[k] = 255; gd[k + 1] = 120; gd[k + 2] = 30; gd[k + 3] = 255 * hot;
-      } else if (n < width * 1.6) { r *= 0.6; g *= 0.55; b *= 0.55; }                // cooled crust on the banks
-      d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255;
+      } else if (n < wd * 1.6) { r *= 0.6; g *= 0.55; b *= 0.55; }                // cooled crust on the banks
+      else if (n < wd * 1.75) { const e = (n - wd * 1.6) / (wd * 0.15); r *= 0.6 + 0.4 * e; g *= 0.55 + 0.45 * e; b *= 0.55 + 0.45 * e; }
+      o[0] = r; o[1] = g; o[2] = b;
+    });
+    // the glow is blurred anyway, so it stays at a third of the resolution
+    const q = 3, w = Math.ceil(W / q), h = Math.ceil(H / q), glow = new ImageData(w, h), gd = glow.data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const x = i * q, y = j * q, n = ridge(x, y), wd = width(x, y), k = (j * w + i) * 4;
+      if (n < wd) { gd[k] = 255; gd[k + 1] = 120; gd[k + 2] = 30; gd[k + 3] = 255 * (1 - n / wd); }
     }
-    const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; tmp.getContext('2d').putImageData(img, 0, 0);
-    c.drawImage(tmp, 0, 0, w * q, h * q);
     K.blobs(c, P.sigma + 2, 0.35, 4); c.fillStyle = '#2a2424'; c.fill();
     K.blobs(c, P.sigma, 0.35, 4); c.fillStyle = '#76736e'; c.fill();
     const lava = document.createElement('canvas'); lava.width = w; lava.height = h; lava.getContext('2d').putImageData(glow, 0, 0);

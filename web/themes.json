@@ -1382,7 +1382,7 @@
       "page": "terraces.html",
       "status": "ready",
       "adaptive": true,
-      "thumb": "url(thumbs/terraces.webp?v=c04d65c8ba) center / cover no-repeat, linear-gradient(160deg,#76b6be,#76a83e,#405c28)"
+      "thumb": "url(thumbs/terraces.webp?v=62ddb98a70) center / cover no-repeat, linear-gradient(160deg,#76b6be,#76a83e,#405c28)"
     },
     {
       "id": "volcano",
@@ -1443,7 +1443,7 @@
       "page": "volcano.html",
       "status": "ready",
       "adaptive": true,
-      "thumb": "url(thumbs/volcano.webp?v=4c78520588) center / cover no-repeat, linear-gradient(160deg,#2a2424,#ff6a1a,#3a3434)"
+      "thumb": "url(thumbs/volcano.webp?v=e330183842) center / cover no-repeat, linear-gradient(160deg,#2a2424,#ff6a1a,#3a3434)"
     },
     {
       "id": "neon",

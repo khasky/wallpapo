@@ -38,6 +38,32 @@ const K = {
     const cx = Math.min(g.cols - 1, Math.max(0, Math.floor(x / g.cell))), cy = Math.min(g.rows - 1, Math.max(0, Math.floor(y / g.cell)));
     return g.d[cy * g.cols + cx];
   },
+  distf(x, y) {                                  // like dist, but bilinear between cells: smooth edges at full resolution
+    const g = field; if (!g) return 1e9;
+    const fx = Math.min(g.cols - 1.001, Math.max(0, x / g.cell - 0.5)), fy = Math.min(g.rows - 1.001, Math.max(0, y / g.cell - 0.5));
+    const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, k = j * g.cols + i;
+    return (g.d[k] * (1 - u) + g.d[k + 1] * u) * (1 - v) + (g.d[k + g.cols] * (1 - u) + g.d[k + g.cols + 1] * u) * v;
+  },
+  // Samples fn(x, y) every `step` px and returns a bilinear lookup: costly noise once per cell, smooth everywhere
+  grid(step, fn) {
+    const cols = Math.ceil(W / step) + 2, rows = Math.ceil(H / step) + 2, d = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) d[j * cols + i] = fn(i * step, j * step);
+    return (x, y) => {
+      const fx = Math.min(cols - 1.001, Math.max(0, x / step)), fy = Math.min(rows - 1.001, Math.max(0, y / step));
+      const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, k = j * cols + i;
+      return (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + cols] * (1 - u) + d[k + cols + 1] * u) * v;
+    };
+  },
+  // Fills the whole canvas pixel by pixel at its real resolution; fn(x, y, out) writes r, g, b (and a) into out
+  paint(c, fn) {
+    const w = c.canvas.width, h = c.canvas.height, s = w / W, img = new ImageData(w, h), d = img.data, o = [0, 0, 0, 255];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      o[3] = 255; fn((i + 0.5) / s, (j + 0.5) / s, o);
+      const k = (j * w + i) * 4; d[k] = o[0]; d[k + 1] = o[1]; d[k + 2] = o[2]; d[k + 3] = o[3];
+    }
+    c.putImageData(img, 0, 0);
+    return img;
+  },
   // Adds one wobbly rounded outline per icon, grown by pad; filled with "nonzero" the shapes merge into one region
   blobs(c, pad, wobble = 0.25, k = 0) {
     c.beginPath();
