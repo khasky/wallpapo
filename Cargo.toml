@@ -1,0 +1,91 @@
+[package]
+name = "wallpapo"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+build = "build.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "Wallpapo"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+zip = { version = "4.6", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+# macOS and Linux: one host on tao windows, wry webviews (WKWebView / WebKitGTK) and a tray icon.
+[target.'cfg(unix)'.dependencies]
+tao = "0.38"
+wry = "0.58"
+tray-icon = "0.28"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.38"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Power",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# `cargo packager --release` packages an existing release build (see .github/workflows/build.yml).
+[package.metadata.packager]
+product-name = "Wallpapo"
+identifier = "com.khasky.wallpapo"
+publisher = "Khasky"
+copyright = "Copyright (C) 2026 Wallpapo contributors"
+homepage = "https://github.com/khasky/wallpapo"
+license-file = "LICENSE"
+category = "Utility"
+description = "Free adaptive live wallpapers that flow around your desktop icons"
+out-dir = "target/packager"
+binaries = [{ path = "Wallpapo", main = true }]
+resources = [{ src = "web", target = "themes" }, "NOTICE", "THIRD_PARTY_NOTICES.md"]
+icons = ["res/icons/32x32.png", "res/icons/128x128.png", "res/icons/128x128@2x.png", "res/icons/icon.icns", "res/icons/icon.ico"]
+formats = ["nsis", "wix", "app", "dmg", "appimage", "deb"]
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"
+# Wallpapo lives in the menu bar; it has no Dock icon.
+info-plist-path = "res/Info.plist"
+
+[package.metadata.packager.deb]
+depends = ["libwebkit2gtk-4.1-0", "libgtk-3-0", "libayatana-appindicator3-1"]
+
+[profile.release]
+lto = true
+codegen-units = 1
