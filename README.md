@@ -41,19 +41,84 @@ Animated wallpapers usually play a picture behind your icons. Wallpapo builds th
 | Open source                     |   ✅ GPL-3   | ⚠️ Preview only |                         ❌                          |                          ✅ GPL-3                           |        ❌         |
 
 <details>
-<summary><b>More screenshots</b></summary>
+<summary><b>More screenshots</b> — every theme</summary>
 
 <br>
 
-<img src="docs/screenshots/meadow.webp" width="760" alt="Meadow theme: icons hide in clouds that cast shadows on the grass">
-
-<sub><b>Meadow</b> — icons hide in white clouds that cast dark green shadows.</sub>
-
-<br><br>
-
-<img src="docs/screenshots/maldives.webp" width="760" alt="Maldives theme: turquoise water and sand between coral reefs">
-
-<sub><b>Maldives</b> — turquoise water and pale sand, with little fish between the reefs.</sub>
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/meadow.webp" width="100%" alt="Meadow theme"><br><sub><b>Meadow</b> — A pen-and-wash meadow where your icons hide in white clouds that cast dark green shadows.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/beach.webp" width="100%" alt="Beach theme"><br><sub><b>Beach</b> — The shoreline curves around your files as waves roll up the sand.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/maldives.webp" width="100%" alt="Maldives theme"><br><sub><b>Maldives</b> — Turquoise water and pale beige sand, with schools of little fish swimming between dark coral reefs.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/lake.webp" width="100%" alt="Lake theme"><br><sub><b>Lake</b> — Watercolor grass surrounds a clear lake, with painted stones beneath the shallows and crisp reflections of puffy clouds.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/sky.webp" width="100%" alt="Sky theme"><br><sub><b>Sky</b> — A cartoon blue sky where your icons sit on puffy round clouds — day, dusk or night.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/ocean.webp" width="100%" alt="Ocean theme"><br><sub><b>Ocean</b> — Looking down on a blue ocean — your icons hide in white clouds whose shadows fall on the sea.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/forest.webp" width="100%" alt="Forest theme"><br><sub><b>Forest</b> — Your icons sit in a clearing ringed by gouache cartoon trees swaying in the breeze.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/pinkforest.webp" width="100%" alt="Pink Forest theme"><br><sub><b>Pink Forest</b> — A watercolor forest: translucent pink treetops on fine ink trunks.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/map.webp" width="100%" alt="Hand-drawn City theme"><br><sub><b>Hand-drawn City</b> — A bird's-eye map of an old town: rows of ink-drawn houses line the streets, and your icons sit in the squares.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/citymap.webp" width="100%" alt="Colorful City theme"><br><sub><b>Colorful City</b> — An illustrated city map with red roofs and yellow, pink and blue walls; your icons sit in the squares.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/worldmap.webp" width="100%" alt="Old Map theme"><br><sub><b>Old Map</b> — A parchment continent: icons become seas, dotted roads link towns, and horse-drawn wagons carry supplies between them.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/nauticalmap.webp" width="100%" alt="Nautical Chart theme"><br><sub><b>Nautical Chart</b> — A parchment sea chart with coastal ports and lighthouses, winding sea routes, sailing ships and hand-drawn sea monsters.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/lotus.webp" width="100%" alt="Lotus Pond theme"><br><sub><b>Lotus Pond</b> — Lotus leaves and blossoms fill the pond, with koi swimming between the leaves and icons and leaving ripples.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/cosmos.webp" width="100%" alt="Cosmos theme"><br><sub><b>Cosmos</b> — Screen-printed deep space: marbled planets and icy rings stay clear of your icons amid violet nebulae and four-point stars.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/glass.webp" width="100%" alt="Liquid Glass theme"><br><sub><b>Liquid Glass</b> — A blue-and-pink twilight mirror horizon where desktop icons gather inside crystal-clear liquid glass cards with softly refracted edges.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/aurora.webp" width="100%" alt="Northern Lights theme"><br><sub><b>Northern Lights</b> — A polar night sea where icons rest on ice floes while aurora curtains ripple across the sky.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/dunes.webp" width="100%" alt="Desert Dunes theme"><br><sub><b>Desert Dunes</b> — Wind-carved dunes whose ripples bend around calm hollows under each icon while a caravan crosses the sand.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/autumn.webp" width="100%" alt="Autumn Park theme"><br><sub><b>Autumn Park</b> — An October park where gravel paths open around your icons under glowing maple canopies and falling leaves.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/winter.webp" width="100%" alt="Winter Village theme"><br><sub><b>Winter Village</b> — A snowy village with trodden paths around your icons, cottages with smoking chimneys and steady snowfall.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/reef.webp" width="100%" alt="Coral Reef theme"><br><sub><b>Coral Reef</b> — A sunlit shallow reef where icons sit in sandy clearings and colorful fish swim around them.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/terraces.webp" width="100%" alt="Rice Terraces theme"><br><sub><b>Rice Terraces</b> — Flooded rice terraces stepping across the screen, leveled into a calm paddy under each icon, with clouds reflected in the water.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/volcano.webp" width="100%" alt="Volcanic Island theme"><br><sub><b>Volcanic Island</b> — Black basalt with glowing lava rivers that cool to stone before they reach your icons, embers drifting up.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/neon.webp" width="100%" alt="Neon City theme"><br><sub><b>Neon City</b> — A cyberpunk city at night where icons are glowing tower roofs and light trails race along neon streets.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/zen.webp" width="100%" alt="Japanese Garden theme"><br><sub><b>Japanese Garden</b> — A dry zen garden where icons are the stones, ringed by raked circles, with maples and drifting cherry petals.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/savanna.webp" width="100%" alt="Savanna theme"><br><sub><b>Savanna</b> — Golden-hour savanna where icons rest in acacia shade while elephants and giraffes cross the plain.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/rain.webp" width="100%" alt="Rainy Window theme"><br><sub><b>Rainy Window</b> — Blurred city lights behind a rain-streaked window, wiped clear around your icons, with drops running around them.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/candy.webp" width="100%" alt="Candy Land theme"><br><sub><b>Candy Land</b> — Marshmallow islands under your icons in a strawberry-milk sea, with gumdrops, lollipops and cotton-candy clouds.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/pixel.webp" width="100%" alt="Pixel World theme"><br><sub><b>Pixel World</b> — A retro tile map where icons stand on stone plazas joined by dirt roads, with a tiny hero wandering about.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/abyss.webp" width="100%" alt="Underwater Abyss theme"><br><sub><b>Underwater Abyss</b> — The pitch-dark deep sea where icons glow like anemones and bioluminescent jellyfish drift by.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/blueprint.webp" width="100%" alt="Blueprint theme"><br><sub><b>Blueprint</b> — An engineering blueprint that frames every icon with dashed outlines and dimension lines, with turning gears.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/touchgrass.webp" width="100%" alt="Touch Grass theme"><br><sub><b>Touch Grass</b> — Grey concrete everywhere except around your icons, where grass breaks through and grows lusher over time.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/doomscroll.webp" width="100%" alt="Doomscroll theme"><br><sub><b>Doomscroll</b> — An endless social feed scrolling behind your desktop, with icons as pinned posts that keep collecting hearts.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/vaporwave.webp" width="100%" alt="Vaporwave Mall theme"><br><sub><b>Vaporwave Mall</b> — A striped sunset over a neon grid with palms and a marble bust, where icons stand on marble plinths.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/brainrot.webp" width="100%" alt="Brainrot Aquarium theme"><br><sub><b>Brainrot Aquarium</b> — A murky aquarium of goofy meme fish that crowd around your icons and blurt internet slang.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/thisisfine.webp" width="100%" alt="This Is Fine theme"><br><sub><b>This Is Fine</b> — A cosy cartoon room on fire, where the flames politely stop at your icons, each with a calm rug and a warm mug.</sub></td>
+<td></td>
+</tr>
+</table>
 
 </details>
 
