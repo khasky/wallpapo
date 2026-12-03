@@ -1,0 +1,223 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+
+env:
+  CARGO_TERM_COLOR: always
+  LINUX_PACKAGES: libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+
+jobs:
+  # Format, lints and tests on every OS: the shared core, plus each platform host.
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: smoke
+
+      - name: Check Rust formatting
+        run: cargo fmt --check
+
+      - name: Lint Rust
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test Rust
+        run: cargo test --locked
+
+      - name: Test theme clock
+        run: node --test tests/scene-clock.test.mjs
+
+      - name: Build portable archive
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./build.ps1
+
+      - name: Verify ZIP import and wallpaper export in WebView2
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/local-theme-smoke.ps1
+
+  # The release starts as a draft so nobody downloads a half-uploaded set.
+  create-release:
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check tag matches Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $version"; exit 1; }
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --draft --verify-tag --title "${TAG#v}" \
+              --notes "Builds are in progress."
+
+  # Installers for every platform. A manual run keeps them as workflow artifacts.
+  build:
+    needs: [smoke, create-release]
+    if: >-
+      always() && needs.smoke.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') && needs.create-release.result == 'success' ||
+      github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            formats: nsis,wix
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            formats: appimage,deb
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            formats: app,dmg
+          - platform: macos-15-intel
+            target: x86_64-apple-darwin
+            formats: app,dmg
+    runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES libfuse2
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          key: release-${{ matrix.target }}
+
+      - name: Build application
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Install cargo-packager
+        run: cargo install cargo-packager@0.11.8 --locked
+
+      - name: Add WebView2 loader to the Windows package
+        if: runner.os == 'Windows'
+        run: node scripts/packager-windows.mjs ${{ matrix.target }}
+
+      - name: Package application
+        run: cargo packager --release --target ${{ matrix.target }} --formats ${{ matrix.formats }}
+
+      # The portable ZIP stays alongside the installers for Windows.
+      - name: Build portable archive
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          git checkout -- Cargo.toml
+          ./build.ps1
+          Copy-Item target/Wallpapo-Windows-x64.zip target/packager/Wallpapo-portable-x64.zip
+
+      - name: Upload release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          gh release upload "$TAG" --clobber target/packager/*-setup.exe target/packager/*.msi target/packager/*portable*.zip target/packager/*.AppImage target/packager/*.deb target/packager/*.dmg
+
+      - name: Upload manual build artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binaries-${{ matrix.target }}
+          path: |
+            target/packager/*-setup.exe
+            target/packager/*.msi
+            target/packager/*portable*.zip
+            target/packager/*.AppImage
+            target/packager/*.deb
+            target/packager/*.dmg
+          if-no-files-found: error
+
+  # Once every platform has uploaded: consistent names, checksums, notes from CHANGELOG,
+  # then the draft is published.
+  finalize-release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Rename release assets and write checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: node scripts/rename-release-assets.mjs
+
+      - name: Publish release with notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          export PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null || true)
+          node scripts/release-notes.mjs "${TAG#v}" release-notes.md
+          gh release edit "$TAG" --repo "$REPO" --notes-file release-notes.md --draft=false
