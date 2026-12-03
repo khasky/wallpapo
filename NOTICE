@@ -1,0 +1,8 @@
+Wallpapo
+Copyright (C) 2026 Wallpapo contributors.
+
+This is a modified version of Deskland Preview, Copyright (C) 2026 Deskland authors.
+The Windows host was rewritten in Rust and the theme pages were changed throughout.
+
+Source code and included theme assets are licensed under GNU GPL version 3; see LICENSE.
+Third-party dependencies keep their own licenses; see THIRD_PARTY_NOTICES.md.
