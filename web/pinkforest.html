@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pink Forest</title>
+<script>
+const scene = new URL("meadow.html", location.href);
+scene.search = location.search;
+scene.searchParams.set("scene", "pinkforest");
+location.replace(scene);
+</script>

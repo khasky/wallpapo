@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Maldives</title>
+<script>
+const scene = new URL("flat.html", location.href);
+scene.search = location.search;
+scene.searchParams.set("scene", "maldives");
+location.replace(scene);
+</script>
