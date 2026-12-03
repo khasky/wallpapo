@@ -569,7 +569,8 @@ mod tests {
     #[test]
     fn passes_app_hosts_and_refuses_the_network() {
         let dir = Path::new(".");
-        assert!(serve(dir, "https://app.local/settings.html", "GET").is_none());
+        let app = format!("{SCHEME}://app.local/settings.html");
+        assert!(serve(dir, &app, "GET").is_none());
         assert!(serve(dir, "data:text/plain,x", "GET").is_none());
         assert_eq!(
             serve(dir, "https://offline.invalid/pixel", "GET")

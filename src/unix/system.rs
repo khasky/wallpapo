@@ -268,8 +268,10 @@ end tell"#;
     let (half, label) = (size / 2.0 + 8.0, 28.0);
     Some(
         points
-            .chunks_exact(2)
-            .map(|p| [p[0] - half, p[1] - half, p[0] + half, p[1] + half + label])
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&[x, y]| [x - half, y - half, x + half, y + half + label])
             .collect(),
     )
 }
