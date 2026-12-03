@@ -2232,7 +2232,7 @@
       "page": "thisisfine.html",
       "status": "ready",
       "adaptive": true,
-      "thumb": "url(thumbs/thisisfine.webp?v=304c7262c8) center / cover no-repeat, linear-gradient(170deg,#e8c88f,#ff6a1f,#9a5b33)"
+      "thumb": "url(thumbs/thisisfine.webp?v=8811d69872) center / cover no-repeat, linear-gradient(170deg,#e8c88f,#ff6a1f,#9a5b33)"
     }
   ]
 }

@@ -3,46 +3,187 @@
 <title>This Is Fine</title>
 <script src="scene-clock.js"></script>
 <script>
-// A cosy cartoon room that is very much on fire. The flames roll across everything but politely stop at your icons,
-// each of which gets a calm little rug and a steaming mug. Panic level sets how wild the fire is.
+// A cosy cartoon living room that is very much on fire. Furniture fills the free wall and floor, the flames climb
+// out of it, the curtains and the cracks between the floorboards, and smoke gathers under the ceiling. Your icons
+// sit on calm little rugs with a steaming mug each. Panic level sets how wild the fire is.
 const THEME = {
   defaults: { sigma: 34, panic: 50, mugs: 1 },
   build(c, K) {
     const { W, H, P } = K;
-    // wallpaper and floorboards
-    c.fillStyle = '#e8c88f'; c.fillRect(0, 0, W, H * 0.55);
-    c.fillStyle = 'rgba(180,120,60,0.25)'; for (let x = 0; x < W; x += 28) c.fillRect(x, 0, 10, H * 0.55);
-    c.fillStyle = '#9a5b33'; c.fillRect(0, H * 0.55, W, H * 0.45);
-    c.fillStyle = 'rgba(60,30,15,0.35)'; for (let y = H * 0.55; y < H; y += 22) c.fillRect(0, y, W, 2);
-    // picture frame and a little window
-    c.fillStyle = '#5c3a21'; c.fillRect(W * 0.7, H * 0.12, 120, 80); c.fillStyle = '#8fd0ff'; c.fillRect(W * 0.7 + 8, H * 0.12 + 8, 104, 64);
-    // smoke stains near the ceiling
-    const sg = c.createLinearGradient(0, 0, 0, H * 0.3); sg.addColorStop(0, 'rgba(40,30,30,0.55)'); sg.addColorStop(1, 'rgba(40,30,30,0)'); c.fillStyle = sg; c.fillRect(0, 0, W, H * 0.3);
-    // calm rugs under icons
+    const r = K.rng(P.seed * 7 + 3), floor = Math.round(H * 0.68);
+    const clear = (x0, y0, x1, y1) => {                    // a piece of furniture may stand here: no icon nearby
+      for (let y = y0; y <= y1; y += 12) for (let x = x0; x <= x1; x += 12) if (K.dist(x, y) < P.sigma * 0.7) return false;
+      return x0 > 0 && x1 < W && y0 > 0 && y1 < H;
+    };
+    const used = [];
+    const free = (x0, y0, x1, y1) => clear(x0, y0, x1, y1) && used.every(u => x1 < u[0] - 16 || x0 > u[2] + 16 || y1 < u[1] - 16 || y0 > u[3] + 16);
+    const place = (w, h, y, tries = 60) => {
+      for (let i = 0; i < tries; i++) { const x = 20 + r() * (W - w - 40); if (free(x, y - h, x + w, y)) { used.push([x, y - h, x + w, y]); return x; } }
+      return null;
+    };
+    const fires = [];                                       // flame sources: x, y, width, base size
+    const fire = (x, y, w, s) => fires.push({ x, y, w, s, ph: r() * 6 });
+
+    // wallpaper: warm stripes with a small diamond print, wainscot and skirting board
+    c.fillStyle = '#f0cf8e'; c.fillRect(0, 0, W, floor);
+    c.fillStyle = 'rgba(214,150,80,0.22)'; for (let x = 0; x < W; x += 56) c.fillRect(x, 0, 22, floor);
+    c.fillStyle = 'rgba(170,96,48,0.28)';
+    for (let y = 18; y < floor * 0.74; y += 36) for (let x = (y / 36 % 2) * 28 + 11; x < W; x += 56) { c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 4, y); c.lineTo(x, y + 5); c.lineTo(x - 4, y); c.fill(); }
+    c.fillStyle = '#c98f5a'; c.fillRect(0, floor * 0.76, W, floor * 0.24);
+    c.fillStyle = 'rgba(90,50,25,0.25)'; for (let x = 0; x < W; x += 90) c.fillRect(x, floor * 0.79, 70, floor * 0.18);
+    c.fillStyle = '#7a4a2a'; c.fillRect(0, floor * 0.755, W, 6); c.fillRect(0, floor - 12, W, 12);
+    // floorboards with staggered seams
+    c.fillStyle = '#a5643a'; c.fillRect(0, floor, W, H - floor);
+    for (let y = floor, k = 0; y < H; y += 26, k++) {
+      c.fillStyle = k % 2 ? 'rgba(255,220,180,0.06)' : 'rgba(60,25,10,0.08)'; c.fillRect(0, y, W, 26);
+      c.fillStyle = 'rgba(50,22,10,0.45)'; c.fillRect(0, y, W, 2);
+      for (let x = (k * 137) % 160; x < W; x += 160 + (k * 53) % 70) c.fillRect(x, y, 2, 26);
+    }
+
+    // windows with curtains (the view outside glows orange too)
+    for (let n = 0; n < 2; n++) {
+      const w = 150, h = 170, y0 = floor * 0.2, x = place(w + 60, h + 20, y0 + h + 10);
+      if (x === null) continue;
+      const wx = x + 30;
+      c.fillStyle = '#6b4024'; c.fillRect(wx - 8, y0 - 8, w + 16, h + 16);
+      const sky = c.createLinearGradient(0, y0, 0, y0 + h); sky.addColorStop(0, '#ffb347'); sky.addColorStop(1, '#ff6a2a');
+      c.fillStyle = sky; c.fillRect(wx, y0, w, h);
+      c.fillStyle = '#3b2a3a'; for (let i = 0; i < 4; i++) { const bx = wx + i * 40 + 6, bh = 40 + (i * 29) % 50; c.fillRect(bx, y0 + h - bh, 28, bh); }
+      c.fillStyle = '#6b4024'; c.fillRect(wx + w / 2 - 4, y0, 8, h); c.fillRect(wx, y0 + h / 2 - 4, w, 8);
+      c.fillStyle = '#5a3420'; c.fillRect(x, y0 - 22, w + 60, 8);
+      for (const side of [0, 1]) {
+        const cx = side ? wx + w - 8 : x;
+        c.fillStyle = '#b8323a'; c.beginPath(); c.moveTo(cx, y0 - 14); c.lineTo(cx + 38, y0 - 14);
+        c.quadraticCurveTo(cx + (side ? 6 : 32), y0 + h * 0.6, cx + (side ? 30 : 8), y0 + h + 14); c.lineTo(cx + (side ? 38 : 0), y0 + h + 14); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(0,0,0,0.18)'; for (let f = 8; f < 38; f += 10) c.fillRect(cx + f, y0 - 14, 3, h + 28);
+        fire(cx + 19, y0 + h + 10, 30, 18);
+      }
+    }
+    // framed pictures and a clock on the wall
+    for (let n = 0; n < 4; n++) {
+      const w = 60 + r() * 50, h = 50 + r() * 40, y = floor * (0.18 + r() * 0.3) + h, x = place(w, h, y, 25);
+      if (x === null) continue;
+      c.fillStyle = '#5c3a21'; c.fillRect(x, y - h, w, h);
+      c.fillStyle = ['#8fd0ff', '#b6e0a0', '#f4b6c2', '#ffe3a3'][n]; c.fillRect(x + 6, y - h + 6, w - 12, h - 12);
+      c.fillStyle = 'rgba(60,90,50,0.6)'; c.beginPath(); c.moveTo(x + 6, y - 6); c.lineTo(x + w * 0.4, y - h * 0.55); c.lineTo(x + w * 0.65, y - h * 0.35); c.lineTo(x + w - 6, y - 6); c.fill();
+      if (r() < 0.5) fire(x + w / 2, y - h, w * 0.6, 12);
+    }
+    { const y = floor * 0.2 + 70, x = place(70, 70, y, 25);
+      if (x !== null) {
+        c.fillStyle = '#5c3a21'; c.beginPath(); c.arc(x + 35, y - 35, 34, 0, 7); c.fill();
+        c.fillStyle = '#fff6e0'; c.beginPath(); c.arc(x + 35, y - 35, 28, 0, 7); c.fill();
+        c.strokeStyle = '#3a2a20'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 35, y - 35); c.lineTo(x + 35, y - 55); c.moveTo(x + 35, y - 35); c.lineTo(x + 49, y - 30); c.stroke();
+      } }
+    // furniture standing on the floor line
+    const kinds = ['sofa', 'shelf', 'lamp', 'plant', 'table', 'sofa', 'shelf', 'plant', 'lamp', 'table'];
+    for (const kind of kinds) {
+      const size = { sofa: [220, 110], shelf: [110, 230], lamp: [60, 200], plant: [70, 130], table: [120, 90] }[kind];
+      const y = floor + 18 + r() * 14, x = place(size[0], size[1], y, 30);
+      if (x === null) continue;
+      const [w, h] = size;
+      c.fillStyle = 'rgba(40,15,5,0.3)'; c.beginPath(); c.ellipse(x + w / 2, y, w * 0.55, 10, 0, 0, 7); c.fill();
+      if (kind === 'sofa') {
+        c.fillStyle = '#4f7a4a'; c.fillRect(x + 10, y - h, w - 20, h * 0.55);
+        c.fillStyle = '#5f8f58'; c.fillRect(x, y - h * 0.5, w, h * 0.38); c.fillRect(x, y - h * 0.75, 26, h * 0.65); c.fillRect(x + w - 26, y - h * 0.75, 26, h * 0.65);
+        c.fillStyle = '#3d5f39'; c.fillRect(x + w / 2 - 1, y - h * 0.5, 2, h * 0.3); c.fillRect(x + 8, y - 10, 10, 10); c.fillRect(x + w - 18, y - 10, 10, 10);
+        fire(x + w * 0.3, y - h * 0.5, w * 0.35, 26); fire(x + w * 0.72, y - h, w * 0.3, 20);
+      } else if (kind === 'shelf') {
+        c.fillStyle = '#6b4024'; c.fillRect(x, y - h, w, h);
+        c.fillStyle = '#4a2a16'; c.fillRect(x + 8, y - h + 8, w - 16, h - 16);
+        for (let s = 0; s < 4; s++) {
+          const sy = y - h + 8 + (s + 1) * (h - 16) / 4;
+          c.fillStyle = '#6b4024'; c.fillRect(x + 8, sy - 5, w - 16, 5);
+          for (let bx = x + 12; bx < x + w - 18;) { const bw = 6 + r() * 9, bh = 30 + r() * 18; c.fillStyle = ['#c0392b', '#2e86c1', '#f1c40f', '#27ae60', '#8e44ad', '#e67e22'][Math.floor(r() * 6)]; c.fillRect(bx, sy - 5 - bh, bw, bh); bx += bw + 2; }
+        }
+        fire(x + w / 2, y - h, w * 0.8, 22);
+      } else if (kind === 'lamp') {
+        c.fillStyle = '#3a2a20'; c.fillRect(x + w / 2 - 3, y - h + 50, 6, h - 50); c.fillRect(x + 12, y - 8, w - 24, 8);
+        c.fillStyle = '#f7e4a8'; c.beginPath(); c.moveTo(x + 14, y - h + 50); c.lineTo(x + w - 14, y - h + 50); c.lineTo(x + w - 24, y - h); c.lineTo(x + 24, y - h); c.fill();
+        fire(x + w / 2, y - h, 30, 16);
+      } else if (kind === 'plant') {
+        c.fillStyle = '#b5653a'; c.beginPath(); c.moveTo(x + 14, y - 50); c.lineTo(x + w - 14, y - 50); c.lineTo(x + w - 22, y); c.lineTo(x + 22, y); c.fill();
+        c.fillStyle = '#3f8f4a';
+        for (let l = 0; l < 7; l++) { const a = -Math.PI / 2 + (l - 3) * 0.42; c.beginPath(); c.ellipse(x + w / 2 + Math.cos(a) * 30, y - 60 + Math.sin(a) * 40, 9, 26, a + Math.PI / 2, 0, 7); c.fill(); }
+        if (r() < 0.6) fire(x + w / 2, y - h + 20, 40, 15);
+      } else {
+        c.fillStyle = '#7a4a2a'; c.fillRect(x, y - h, w, 10); c.fillRect(x + 8, y - h, 8, h); c.fillRect(x + w - 16, y - h, 8, h);
+        c.fillStyle = '#fff'; c.fillRect(x + w / 2 - 14, y - h - 22, 28, 22); c.fillStyle = '#e74c3c'; c.fillRect(x + w / 2 - 14, y - h - 16, 28, 5);
+        fire(x + w * 0.3, y - h, 30, 14);
+      }
+    }
+    // cracks in the floor and the skirting board catch fire too, away from the icons
+    for (let i = 0, n = 0; i < 400 && n < 14; i++) {
+      const x = r() * W, y = floor + 20 + r() * (H - floor - 20);
+      if (K.dist(x, y) > P.sigma + 30 && free(x - 30, y - 10, x + 30, y)) { fire(x, y, 40 + r() * 60, 14 + r() * 12); n++; }
+    }
+    for (let i = 0, n = 0; i < 200 && n < 6; i++) {
+      const x = r() * W, y = floor - 2;
+      if (K.dist(x, y) > P.sigma + 30) { fire(x, y, 60, 12); n++; }
+    }
+
+    // calm rugs under the icons
     c.save(); c.translate(2, 4); K.blobs(c, P.sigma, 0.2, 2); c.fillStyle = 'rgba(0,0,0,0.3)'; c.fill(); c.restore();
     K.blobs(c, P.sigma, 0.2, 2); c.fillStyle = '#3d7ea6'; c.fill();
     K.blobs(c, P.sigma - 5, 0.2, 2); c.fillStyle = '#5aa0c8'; c.fill();
     K.blobs(c, P.sigma - 9, 0.2, 2); c.fillStyle = '#3d7ea6'; c.fill();
-    // fire tongue anchors on the open floor
+
+    // each source becomes a row of tongues
     const tongues = [];
-    const r = K.rng(P.seed * 7 + 3);
-    for (let i = 0; i < 2600 && tongues.length < 220; i++) { const x = r() * W, y = H * 0.15 + r() * H * 0.9, d = K.dist(x, y); if (d > P.sigma + 12) tongues.push({ x, y, s: 10 + r() * 22, ph: r() * 6, d }); }
+    for (const f of fires) {
+      const n = Math.max(2, Math.round(f.w / 12));
+      for (let i = 0; i < n; i++) {
+        const x = f.x + (i / (n - 1) - 0.5) * f.w, s = f.s * (0.6 + 0.6 * Math.sin(Math.PI * (i + 0.5) / n)) * (0.8 + 0.4 * r());
+        // the tallest flame (full panic) reaches about 3.4 s up: every point of it keeps clear of the icons
+        let d = 1e9; for (let k = 0; k <= 4; k++) d = Math.min(d, K.dist(x, f.y - s * 0.85 * k));
+        if (d < P.sigma + 8) continue;
+        tongues.push({ x, y: f.y + r() * 4, s, ph: r() * 6, d });
+      }
+    }
     tongues.sort((a, b) => a.y - b.y);
+    const embers = Array.from({ length: 70 }, () => ({ x: r() * W, ph: r(), sp: 0.4 + r() * 0.6, sw: r() * 6 }));
+    const puffs = Array.from({ length: 9 }, () => ({ x: r() * W, y: r() * H * 0.2, s: 80 + r() * 120, sp: 4 + r() * 8 }));
     const mugs = K.icons.slice(0, 40).map(ic => ({ x: ic.x + ic.w + P.sigma * 0.45, y: ic.y + ic.h + P.sigma * 0.35 }));
-    return { tongues, mugs };
+    return { tongues, embers, puffs, mugs, floor };
   },
   frame(c, K, t) {
     const { W, H, P, state } = K;
-    const panic = P.panic / 100;
-    // heat haze
-    c.fillStyle = `rgba(255,90,20,${0.1 + 0.15 * panic + 0.04 * Math.sin(t * 3)})`; c.fillRect(0, 0, W, H);
+    const panic = P.panic / 100, speed = 4 + panic * 5;
+    // flickering firelight over the whole room
+    c.fillStyle = `rgba(255,110,30,${0.06 + 0.1 * panic + 0.03 * Math.sin(t * 7) + 0.02 * Math.sin(t * 13)})`; c.fillRect(0, 0, W, H);
+    // smoke gathering under the ceiling
+    const sg = c.createLinearGradient(0, 0, 0, H * (0.18 + 0.12 * panic)); sg.addColorStop(0, 'rgba(45,35,40,0.75)'); sg.addColorStop(1, 'rgba(45,35,40,0)');
+    c.fillStyle = sg; c.fillRect(0, 0, W, H * 0.3);
+    for (const p of state.puffs) {
+      const x = ((p.x + t * p.sp) % (W + p.s * 2)) - p.s, g = c.createRadialGradient(x, p.y, 0, x, p.y, p.s);
+      g.addColorStop(0, 'rgba(60,50,55,0.35)'); g.addColorStop(1, 'rgba(60,50,55,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, p.y, p.s, 0, 7); c.fill();
+    }
+    // flames: a soft glow, then three layers per tongue
+    c.save(); c.globalCompositeOperation = 'lighter';
     for (const f of state.tongues) {
-      const s = f.s * (0.6 + 0.8 * panic) * (0.85 + 0.25 * Math.sin(t * (4 + panic * 4) + f.ph)) * Math.min(1, (f.d - P.sigma) / 40);
-      if (s < 2) continue;
-      const lean = Math.sin(t * 2 + f.ph) * s * 0.25;
-      c.fillStyle = '#e8391b'; c.beginPath(); c.moveTo(f.x - s * 0.6, f.y); c.quadraticCurveTo(f.x - s * 0.7, f.y - s, f.x + lean, f.y - s * 2); c.quadraticCurveTo(f.x + s * 0.7, f.y - s, f.x + s * 0.6, f.y); c.fill();
-      c.fillStyle = '#ff9a1f'; c.beginPath(); c.moveTo(f.x - s * 0.38, f.y); c.quadraticCurveTo(f.x - s * 0.4, f.y - s * 0.6, f.x + lean * 0.7, f.y - s * 1.3); c.quadraticCurveTo(f.x + s * 0.4, f.y - s * 0.6, f.x + s * 0.38, f.y); c.fill();
-      c.fillStyle = '#ffe14d'; c.beginPath(); c.ellipse(f.x, f.y - s * 0.25, s * 0.2, s * 0.35, 0, 0, 7); c.fill();
+      const s = f.s * (0.7 + 0.7 * panic) * Math.min(1, (f.d - P.sigma) / 40);
+      if (s < 3) continue;
+      const g = c.createRadialGradient(f.x, f.y - s, 0, f.x, f.y - s, s * 2.4); g.addColorStop(0, 'rgba(255,140,40,0.22)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+      c.fillStyle = g; c.fillRect(f.x - s * 2.4, f.y - s * 3.4, s * 4.8, s * 4.8);
+    }
+    c.restore();
+    for (const f of state.tongues) {
+      const s0 = f.s * (0.7 + 0.7 * panic) * Math.min(1, (f.d - P.sigma) / 40);
+      if (s0 < 3) continue;
+      const s = s0 * (0.8 + 0.3 * Math.sin(t * speed + f.ph) + 0.12 * Math.sin(t * speed * 2.3 + f.ph * 3));
+      const lean = (Math.sin(t * 2.1 + f.ph) + 0.5 * Math.sin(t * 5.3 + f.ph * 2)) * s * 0.22;
+      const tongue = (k, col) => {
+        c.fillStyle = col; c.beginPath(); c.moveTo(f.x - s * 0.55 * k, f.y);
+        c.bezierCurveTo(f.x - s * 0.75 * k, f.y - s * 0.9 * k, f.x - s * 0.1 * k + lean * 0.5, f.y - s * 1.4 * k, f.x + lean, f.y - s * 2.2 * k);
+        c.bezierCurveTo(f.x + s * 0.2 * k + lean * 0.5, f.y - s * 1.3 * k, f.x + s * 0.75 * k, f.y - s * 0.9 * k, f.x + s * 0.55 * k, f.y);
+        c.quadraticCurveTo(f.x, f.y + s * 0.15, f.x - s * 0.55 * k, f.y); c.fill();
+      };
+      tongue(1, '#e8391b'); tongue(0.68, '#ff8a1f'); tongue(0.38, '#ffe14d');
+    }
+    // sparks rising from the floor
+    for (const e of state.embers) {
+      const u = (t * 0.12 * e.sp * (0.6 + panic) + e.ph) % 1, x = e.x + Math.sin(t * 1.5 + e.sw) * 18, y = state.floor + 60 - u * (state.floor + 60);
+      if (K.dist(x, y) < P.sigma) continue;
+      c.fillStyle = `rgba(255,${170 + 60 * (1 - u)},70,${(1 - u) * 0.85})`; c.beginPath(); c.arc(x, y, 1.3 + (1 - u) * 1.5, 0, 7); c.fill();
     }
     if (!P.mugs) return;
     for (const [i, m] of state.mugs.entries()) {
