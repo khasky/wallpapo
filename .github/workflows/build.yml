@@ -156,7 +156,28 @@ jobs:
         run: node scripts/packager-windows.mjs ${{ matrix.target }}
 
       - name: Package application
+        if: runner.os != 'Linux'
         run: cargo packager --release --target ${{ matrix.target }} --formats ${{ matrix.formats }}
+
+      # cargo-packager 0.11.8 writes AppRun as 0744, which current appimagetool refuses ("some users cannot
+      # execute it"). Its AppDir is complete at that point, so only the permission is fixed and the image is
+      # made from it with a pinned appimagetool.
+      - name: Package application (Linux)
+        if: runner.os == 'Linux'
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          cargo packager --release --target "$TARGET" --formats deb
+          dir=target/packager/.cargo-packager/appimage/Wallpapo.AppDir
+          if ! cargo packager --release --target "$TARGET" --formats appimage; then
+            test -f "$dir/AppRun"
+            chmod a+x "$dir/AppRun"
+            curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+            chmod +x appimagetool
+            version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+            ARCH=x86_64 ./appimagetool "$dir" "target/packager/Wallpapo_${version}_x86_64.AppImage"
+          fi
+          ls target/packager/*.AppImage target/packager/*.deb
 
       # The portable ZIP stays alongside the installers for Windows.
       - name: Build portable archive
